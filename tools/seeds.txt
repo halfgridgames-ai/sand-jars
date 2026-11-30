@@ -47,15 +47,15 @@ L46 c7 f0 cork seed 1 ease 0.68 sol 22 nodes 25
 L47 c8 f0 hid seed 2 ease 0.35 sol 28 nodes 44
 L48 c8 f0 wet seed 5 ease 0.38 sol 29 nodes 33
 L49 c8 f1 hid seed 4 ease 0.30 sol 39 nodes 53
-L50 c7 f0 TEACH size1 seed 3 ease 0.78 sol 24 nodes 26
+L50 c7 f0 size1 TEACH seed 3 ease 0.78 sol 24 nodes 26
 L51 c8 f0 wet seed 3 ease 0.33 sol 26 nodes 26
 L52 c8 f0 hid size1 seed 3 ease 0.42 sol 29 nodes 62
 L53 c8 f1 seed 2 ease 0.25 sol 32 nodes 39
 L54 c8 f0 wet cork seed 4 ease 0.47 sol 30 nodes 30
-L55 c9 f0 HARD size1 seed 3 ease 0.00 sol 33 nodes 134
+L55 c9 f0 size1 HARD seed 3 ease 0.00 sol 33 nodes 134
 L56 c8 f0 seed 5 ease 0.35 sol 25 nodes 25
 L57 c9 f1 wet seed 1 ease 0.35 sol 36 nodes 77
-L58 c10 f0 cork HARD size1 seed 3 ease 0.00 sol 39 nodes 167
+L58 c10 f0 cork size1 HARD seed 3 ease 0.00 sol 39 nodes 167
 L59 c9 f0 hid seed 1 ease 0.38 sol 30 nodes 34
 L60 c8 f0 crust TEACH seed 4 ease 0.75 sol 26 nodes 28
 L61 c9 f2 size1 seed 5 ease 0.23 sol 38 nodes 45
@@ -67,7 +67,7 @@ L66 c8 f0 wet cork seed 4 ease 0.40 sol 26 nodes 28
 L67 c9 f1 size1 seed 2 ease 0.25 sol 39 nodes 161
 L68 c10 f0 crust HARD seed 3 ease 0.03 sol 38 nodes 65
 L69 c9 f2 wet seed 2 ease 0.15 sol 36 nodes 64
-L70 c8 f0 TEACH mix seed 2 ease 0.50 sol 31 nodes 34
+L70 c8 f0 mix TEACH seed 2 ease 0.50 sol 31 nodes 34
 L71 c9 f1 mix seed 2 ease 0.30 sol 43 nodes 49
 L72 c9 f0 hid wet seed 3 ease 0.38 sol 30 nodes 101
 L73 c9 f0 crust size1 seed 3 ease 0.17 sol 29 nodes 29
@@ -82,219 +82,919 @@ L81 c10 f2 wet seed 4 ease 0.15 sol 37 nodes 222
 L82 c10 f0 cork size1 seed 3 ease 0.30 sol 38 nodes 152
 L83 c10 f0 glass mix seed 5 ease 0.23 sol 52 nodes 62
 L84 c10 f0 hid wet seed 5 ease 0.23 sol 33 nodes 36
-L85 c11 f2 HARD size1 seed 1 ease 0.00 sol 42 nodes 164
+L85 c11 f2 size1 HARD seed 1 ease 0.00 sol 42 nodes 164
 L86 c9 f0 cork seed 1 ease 0.25 sol 33 nodes 44
 L87 c10 f0 wet glass seed 4 ease 0.25 sol 55 nodes 58
-L88 c11 f0 crust HARD size1 seed 1 ease 0.00 sol 36 nodes 157
+L88 c11 f0 crust size1 HARD seed 1 ease 0.00 sol 36 nodes 157
 L89 c10 f2 mix seed 3 ease 0.28 sol 48 nodes 55
 L90 c10 f0 wet cork seed 3 ease 0.25 sol 37 nodes 49
 L91 c10 f1 glass size2 seed 3 ease 0.23 sol 71 nodes 701
 L92 c10 f0 hid seed 1 ease 0.10 sol 36 nodes 115
 L93 c10 f2 wet crust seed 3 ease 0.05 sol 38 nodes 117
 L94 c10 f0 hid cork size1 seed 3 ease 0.13 sol 34 nodes 68
-L95 c11 f1 glass HARD mix seed 1 ease 0.15 sol 57 nodes 67
+L95 c11 f1 glass mix HARD seed 1 ease 0.15 sol 57 nodes 67
 L96 c10 f0 wet seed 3 ease 0.38 sol 34 nodes 41
 L97 c11 f2 hid size2 seed 5 ease 0.20 sol 41 nodes 43
 L98 c12 f0 cork crust HARD seed 2 ease 0.00 sol 41 nodes 206
 L99 c11 f1 wet glass seed 1 ease 0.28 sol 37 nodes 70
-L100 c10 f0 TEACH GRAND seed 5 ease 0.55 sol 40 nodes 45
-L101 c11 f0 seed 2 ease 0.05 sol 40 nodes 82
-L102 c11 f0 seed 5 ease 0.17 sol 38 nodes 46
-L103 c11 f0 glass size2 seed 1 ease 0.15 sol 46 nodes 221
-L104 c11 f0 seed 3 ease 0.28 sol 36 nodes 67
-L105 c12 f0 HARD seed 1 ease 0.00 sol 45 nodes 188
-L106 c10 f0 size1 seed 1 ease 0.13 sol 38 nodes 143
+L100 c10 f0 GRAND TEACH seed 5 ease 0.55 sol 40 nodes 45
+L101 c11 f0 glass seed 1 ease 0.13 sol 47 nodes 189
+L102 c11 f0 glass size1 seed 1 ease 0.15 sol 60 nodes 5143
+L103 c11 f0 size2 seed 1 ease 0.05 sol 41 nodes 73
+L104 c11 f0 glass seed 3 ease 0.40 sol 54 nodes 59
+L105 c12 f0 glass size2 HARD seed 1 ease 0.00 sol 87 nodes 3039
+L106 c10 f0 seed 1 ease 0.28 sol 40 nodes 81
 L107 c11 f0 glass seed 5 ease 0.13 sol 40 nodes 41
-L108 c12 f0 HARD seed 1 ease 0.00 sol 39 nodes 216
+L108 c12 f0 glass size1 HARD seed 3 ease 0.00 sol 96 nodes 1368
 L109 c11 f0 size2 seed 2 ease 0.10 sol 46 nodes 57
-L110 c12 f0 seed 5 ease 0.05 sol 46 nodes 65
-L111 c12 f0 seed 1 ease 0.17 sol 44 nodes 103
-L112 c12 f0 hid seed 3 ease 0.07 sol 46 nodes 111
-L113 c12 f0 mix seed 1 ease 0.23 sol 45 nodes 47
-L114 c12 f0 hid seed 1 ease 0.00 sol 42 nodes 71
-L115 c12 f0 HARD seed 1 ease 0.00 sol 48 nodes 636
+L110 c12 f0 hid seed 5 ease 0.05 sol 46 nodes 65
+L111 c12 f0 hid mix seed 3 ease 0.28 sol 45 nodes 314
+L112 c12 f0 mix seed 1 ease 0.15 sol 52 nodes 61
+L113 c12 f0 hid seed 1 ease 0.03 sol 40 nodes 815
+L114 c12 f0 hid mix seed 1 ease 0.10 sol 52 nodes 136
+L115 c12 f0 mix HARD seed 2 ease 0.00 sol 53 nodes 327
 L116 c11 f0 seed 2 ease 0.05 sol 40 nodes 164
-L117 c12 f0 hid seed 3 ease 0.05 sol 45 nodes 84
-L118 c12 f0 HARD seed 1 ease 0.00 sol 38 nodes 39
-L119 c12 f0 hid mix seed 4 ease 0.13 sol 50 nodes 56
-L120 c10 f0 seed 1 ease 0.28 sol 34 nodes 98
+L117 c12 f0 hid mix seed 5 ease 0.28 sol 45 nodes 46
+L118 c12 f0 mix HARD seed 1 ease 0.03 sol 62 nodes 104
+L119 c12 f0 hid seed 1 ease 0.05 sol 44 nodes 206
+L120 c10 f0 cork size1 seed 5 ease 0.13 sol 36 nodes 260
 L121 c10 f0 size2 seed 2 ease 0.17 sol 47 nodes 308
 L122 c10 f0 cork seed 1 ease 0.05 sol 44 nodes 183
-L123 c10 f0 seed 3 ease 0.20 sol 42 nodes 91
+L123 c10 f0 cork size2 seed 6 ease 0.07 sol 39 nodes 209
 L124 c10 f0 size1 seed 3 ease 0.28 sol 42 nodes 171
-L125 c11 f0 HARD seed 6 ease 0.00 sol 39 nodes 163
-L126 c9 f0 cork seed 3 ease 0.30 sol 28 nodes 34
+L125 c11 f0 cork HARD seed 3 ease 0.00 sol 40 nodes 190
+L126 c9 f0 seed 3 ease 0.45 sol 30 nodes 33
 L127 c10 f0 size2 seed 2 ease 0.05 sol 44 nodes 144
-L128 c11 f0 HARD seed 5 ease 0.00 sol 42 nodes 954
-L129 c10 f0 seed 2 ease 0.28 sol 34 nodes 40
-L130 c11 f0 seed 1 ease 0.17 sol 48 nodes 107
-L131 c11 f0 seed 1 ease 0.00 sol 39 nodes 76
+L128 c11 f0 cork HARD seed 1 ease 0.00 sol 42 nodes 247
+L129 c10 f0 cork size2 seed 5 ease 0.05 sol 43 nodes 56
+L130 c11 f0 hid seed 1 ease 0.17 sol 48 nodes 107
+L131 c11 f0 wet seed 1 ease 0.00 sol 39 nodes 70
 L132 c11 f0 hid wet seed 1 ease 0.13 sol 37 nodes 52
-L133 c11 f0 seed 5 ease 0.17 sol 42 nodes 56
-L134 c11 f0 hid seed 4 ease 0.10 sol 41 nodes 43
-L135 c12 f0 wet HARD seed 1 ease 0.00 sol 43 nodes 308
+L133 c11 f0 hid seed 5 ease 0.17 sol 42 nodes 56
+L134 c11 f0 wet seed 4 ease 0.10 sol 41 nodes 43
+L135 c12 f0 hid wet HARD seed 1 ease 0.00 sol 43 nodes 308
 L136 c10 f0 seed 2 ease 0.07 sol 34 nodes 80
-L137 c11 f0 hid seed 3 ease 0.15 sol 39 nodes 52
-L138 c12 f0 wet HARD seed 2 ease 0.00 sol 47 nodes 150
+L137 c11 f0 wet seed 3 ease 0.13 sol 39 nodes 52
+L138 c12 f0 hid wet HARD seed 2 ease 0.00 sol 47 nodes 150
 L139 c11 f0 hid seed 3 ease 0.17 sol 36 nodes 36
-L140 c12 f0 seed 3 ease 0.07 sol 43 nodes 660
-L141 c12 f2 seed 5 ease 0.03 sol 48 nodes 221
+L140 c12 f1 seed 3 ease 0.05 sol 50 nodes 675
+L141 c12 f2 cork seed 1 ease 0.00 sol 47 nodes 3634
 L142 c12 f0 cork seed 1 ease 0.00 sol 39 nodes 933
 L143 c12 f1 seed 4 ease 0.03 sol 44 nodes 399
-L144 c12 f0 seed 3 ease 0.03 sol 49 nodes 258
-L145 c12 f2 HARD seed 1 ease 0.00 sol 41 nodes 139
-L146 c11 f0 cork seed 1 ease 0.00 sol 45 nodes 975
-L147 c12 f1 seed 4 ease 0.05 sol 44 nodes 209
-L148 c12 f0 HARD seed 1 ease 0.00 sol 44 nodes 848
+L144 c12 f1 cork seed 3 ease 0.03 sol 43 nodes 319
+L145 c12 f0 cork HARD seed 3 ease 0.00 sol 39 nodes 55
+L146 c11 f0 seed 1 ease 0.07 sol 44 nodes 53
+L147 c12 f1 cork seed 5 ease 0.03 sol 46 nodes 924
+L148 c12 f0 cork HARD seed 3 ease 0.00 sol 42 nodes 588
 L149 c12 f2 seed 4 ease 0.07 sol 51 nodes 693
-L150 c10 f0 seed 2 ease 0.20 sol 41 nodes 56
-L151 c10 f0 seed 5 ease 0.10 sol 34 nodes 548
+L150 c10 f0 hid crust seed 2 ease 0.15 sol 41 nodes 56
+L151 c10 f0 crust seed 1 ease 0.20 sol 34 nodes 50
 L152 c10 f0 hid seed 1 ease 0.20 sol 32 nodes 33
-L153 c10 f0 crust seed 5 ease 0.17 sol 33 nodes 35
-L154 c10 f0 hid seed 2 ease 0.10 sol 34 nodes 89
-L155 c11 f0 HARD seed 1 ease 0.00 sol 40 nodes 1242
+L153 c10 f0 hid crust seed 5 ease 0.17 sol 33 nodes 35
+L154 c10 f0 crust seed 3 ease 0.13 sol 38 nodes 298
+L155 c11 f0 hid HARD seed 1 ease 0.00 sol 40 nodes 1242
 L156 c9 f0 seed 2 ease 0.40 sol 30 nodes 112
-L157 c10 f0 hid seed 2 ease 0.17 sol 32 nodes 73
-L158 c11 f0 crust HARD seed 2 ease 0.00 sol 45 nodes 302
-L159 c10 f0 hid seed 2 ease 0.03 sol 36 nodes 95
-L160 c11 f0 seed 3 ease 0.10 sol 38 nodes 44
-L161 c11 f0 seed 5 ease 0.17 sol 41 nodes 55
-L162 c11 f0 wet seed 4 ease 0.10 sol 48 nodes 93
+L157 c10 f0 crust seed 3 ease 0.17 sol 35 nodes 200
+L158 c11 f0 hid HARD seed 2 ease 0.00 sol 45 nodes 302
+L159 c10 f0 hid crust seed 2 ease 0.03 sol 35 nodes 1687
+L160 c11 f0 glass seed 4 ease 0.15 sol 58 nodes 86
+L161 c11 f0 wet seed 5 ease 0.17 sol 41 nodes 52
+L162 c11 f0 wet glass seed 2 ease 0.13 sol 36 nodes 44
 L163 c11 f0 glass seed 4 ease 0.17 sol 47 nodes 52
-L164 c11 f0 seed 5 ease 0.05 sol 39 nodes 250
-L165 c12 f0 wet HARD seed 1 ease 0.00 sol 45 nodes 106
+L164 c11 f0 wet seed 2 ease 0.05 sol 40 nodes 2099
+L165 c12 f0 wet glass HARD seed 3 ease 0.00 sol 58 nodes 735
 L166 c10 f0 seed 1 ease 0.40 sol 33 nodes 34
-L167 c11 f0 glass seed 4 ease 0.15 sol 40 nodes 41
-L168 c12 f0 wet HARD seed 2 ease 0.00 sol 45 nodes 151
-L169 c11 f0 seed 1 ease 0.25 sol 39 nodes 54
-L170 c12 f0 cork seed 1 ease 0.03 sol 41 nodes 104
-L171 c12 f0 seed 3 ease 0.20 sol 39 nodes 42
-L172 c12 f0 seed 5 ease 0.07 sol 43 nodes 48
+L167 c11 f0 wet seed 4 ease 0.10 sol 38 nodes 48
+L168 c12 f0 wet glass HARD seed 4 ease 0.00 sol 48 nodes 206
+L169 c11 f0 glass seed 3 ease 0.13 sol 54 nodes 137
+L170 c12 f0 crust seed 4 ease 0.13 sol 40 nodes 91
+L171 c12 f0 cork crust seed 9 ease 0.10 sol 44 nodes 219
+L172 c12 f0 cork seed 5 ease 0.13 sol 39 nodes 40
 L173 c12 f0 crust seed 1 ease 0.15 sol 41 nodes 95
-L174 c12 f0 cork seed 2 ease 0.00 sol 41 nodes 309
-L175 c12 f0 HARD seed 4 ease 0.00 sol 43 nodes 82
+L174 c12 f0 cork crust seed 2 ease 0.00 sol 41 nodes 309
+L175 c12 f0 cork HARD seed 1 ease 0.00 sol 44 nodes 164
 L176 c11 f0 seed 4 ease 0.20 sol 41 nodes 56
-L177 c12 f0 seed 1 ease 0.03 sol 38 nodes 44
-L178 c12 f0 cork crust HARD seed 1 ease 0.00 sol 43 nodes 141
-L179 c12 f0 seed 5 ease 0.03 sol 44 nodes 84
-L180 c10 f0 seed 2 ease 0.20 sol 40 nodes 127
+L177 c12 f0 cork crust seed 1 ease 0.05 sol 38 nodes 44
+L178 c12 f0 cork HARD seed 1 ease 0.00 sol 43 nodes 141
+L179 c12 f0 crust seed 5 ease 0.03 sol 44 nodes 84
+L180 c10 f1 glass seed 5 ease 0.28 sol 36 nodes 36
 L181 c10 f2 seed 5 ease 0.15 sol 40 nodes 186
-L182 c10 f0 seed 4 ease 0.28 sol 33 nodes 37
+L182 c10 f0 glass seed 2 ease 0.15 sol 36 nodes 371
 L183 c10 f1 glass seed 2 ease 0.15 sol 38 nodes 118
-L184 c10 f0 seed 4 ease 0.05 sol 32 nodes 33
-L185 c11 f2 HARD seed 3 ease 0.00 sol 41 nodes 60
+L184 c10 f1 seed 4 ease 0.07 sol 36 nodes 39
+L185 c11 f0 glass HARD seed 5 ease 0.03 sol 38 nodes 39
 L186 c9 f0 seed 4 ease 0.20 sol 30 nodes 30
-L187 c10 f1 glass seed 3 ease 0.07 sol 56 nodes 294
-L188 c11 f0 HARD seed 2 ease 0.00 sol 43 nodes 81
-L189 c10 f2 seed 1 ease 0.07 sol 42 nodes 106
-L190 c11 f0 cork seed 9 ease 0.05 sol 36 nodes 64
-L191 c11 f0 seed 5 ease 0.10 sol 42 nodes 62
-L192 c11 f0 wet seed 4 ease 0.17 sol 38 nodes 41
-L193 c11 f0 seed 4 ease 0.07 sol 38 nodes 75
+L187 c10 f1 seed 5 ease 0.20 sol 35 nodes 38
+L188 c11 f0 glass HARD seed 1 ease 0.00 sol 47 nodes 134
+L189 c10 f2 glass seed 4 ease 0.17 sol 50 nodes 110
+L190 c11 f0 wet seed 4 ease 0.28 sol 40 nodes 66
+L191 c11 f0 cork seed 1 ease 0.00 sol 43 nodes 53
+L192 c11 f0 wet cork seed 4 ease 0.03 sol 37 nodes 44
+L193 c11 f0 wet seed 1 ease 0.13 sol 38 nodes 60
 L194 c11 f0 cork seed 1 ease 0.00 sol 40 nodes 517
-L195 c12 f0 wet HARD seed 1 ease 0.00 sol 40 nodes 855
+L195 c12 f0 wet cork HARD seed 1 ease 0.00 sol 43 nodes 2790
 L196 c10 f0 seed 2 ease 0.28 sol 32 nodes 33
-L197 c11 f0 seed 3 ease 0.07 sol 42 nodes 402
+L197 c11 f0 cork seed 4 ease 0.10 sol 36 nodes 37
 L198 c12 f0 wet cork HARD seed 2 ease 0.00 sol 43 nodes 52
-L199 c11 f0 seed 1 ease 0.10 sol 37 nodes 81
-L200 c11 f0 TEACH GRAND seed 1 ease 0.85 sol 40 nodes 43
-L201 c12 f0 seed 2 ease 0.03 sol 45 nodes 89
+L199 c11 f0 wet seed 1 ease 0.10 sol 37 nodes 73
+L200 c11 f0 GRAND TEACH seed 1 ease 0.85 sol 40 nodes 43
+L201 c12 f0 hid glass seed 2 ease 0.05 sol 84 nodes 519
 L202 c12 f0 hid seed 5 ease 0.05 sol 42 nodes 150
 L203 c12 f0 glass seed 5 ease 0.07 sol 54 nodes 67
-L204 c12 f0 hid seed 2 ease 0.03 sol 51 nodes 772
-L205 c12 f0 HARD seed 2 ease 0.00 sol 40 nodes 279
+L204 c12 f0 hid glass seed 2 ease 0.03 sol 67 nodes 935
+L205 c12 f0 hid HARD seed 2 ease 0.00 sol 40 nodes 279
 L206 c11 f0 seed 1 ease 0.13 sol 40 nodes 182
 L207 c12 f0 hid glass seed 4 ease 0.03 sol 90 nodes 929
-L208 c12 f0 HARD seed 1 ease 0.00 sol 45 nodes 502
-L209 c12 f0 hid seed 1 ease 0.03 sol 44 nodes 63
-L210 c10 f0 seed 2 ease 0.10 sol 46 nodes 1779
+L208 c12 f0 hid HARD seed 1 ease 0.00 sol 45 nodes 502
+L209 c12 f0 glass seed 1 ease 0.03 sol 44 nodes 76
+L210 c10 f0 size1 mix seed 4 ease 0.20 sol 48 nodes 60
 L211 c10 f0 size2 seed 1 ease 0.10 sol 36 nodes 48
-L212 c10 f0 seed 5 ease 0.20 sol 38 nodes 47
-L213 c10 f0 seed 4 ease 0.15 sol 32 nodes 840
+L212 c10 f0 mix seed 2 ease 0.20 sol 36 nodes 50
+L213 c10 f0 size2 mix seed 3 ease 0.20 sol 49 nodes 58
 L214 c10 f0 size1 seed 2 ease 0.05 sol 36 nodes 40
-L215 c11 f0 HARD mix seed 8 ease 0.10 sol 43 nodes 85
+L215 c11 f0 mix HARD seed 8 ease 0.10 sol 43 nodes 85
 L216 c9 f0 seed 2 ease 0.45 sol 29 nodes 44
 L217 c10 f0 size2 seed 3 ease 0.15 sol 34 nodes 38
-L218 c11 f0 HARD seed 3 ease 0.00 sol 43 nodes 3735
-L219 c10 f0 seed 1 ease 0.20 sol 32 nodes 36
-L220 c11 f0 seed 3 ease 0.05 sol 40 nodes 214
-L221 c11 f0 mix seed 3 ease 0.15 sol 47 nodes 58
-L222 c11 f0 seed 5 ease 0.15 sol 35 nodes 40
-L223 c11 f0 crust seed 3 ease 0.13 sol 39 nodes 83
-L224 c11 f0 seed 1 ease 0.07 sol 44 nodes 83
-L225 c12 f0 HARD seed 1 ease 0.00 sol 43 nodes 546
+L218 c11 f0 mix HARD seed 3 ease 0.03 sol 57 nodes 489
+L219 c10 f0 size2 mix seed 5 ease 0.17 sol 50 nodes 115
+L220 c11 f0 mix seed 2 ease 0.15 sol 47 nodes 85
+L221 c11 f0 crust seed 1 ease 0.13 sol 39 nodes 50
+L222 c11 f0 crust mix seed 4 ease 0.17 sol 45 nodes 50
+L223 c11 f0 mix seed 3 ease 0.15 sol 39 nodes 50
+L224 c11 f0 crust seed 1 ease 0.07 sol 44 nodes 83
+L225 c12 f0 crust mix HARD seed 4 ease 0.03 sol 60 nodes 104
 L226 c10 f0 seed 3 ease 0.30 sol 33 nodes 34
-L227 c11 f0 mix seed 1 ease 0.17 sol 46 nodes 129
-L228 c12 f0 crust HARD seed 1 ease 0.00 sol 51 nodes 1022
-L229 c11 f0 seed 5 ease 0.25 sol 40 nodes 59
-L230 c12 f0 seed 4 ease 0.10 sol 42 nodes 113
-L231 c12 f0 glass seed 1 ease 0.13 sol 45 nodes 144
+L227 c11 f0 crust seed 5 ease 0.03 sol 48 nodes 2592
+L228 c12 f0 crust mix HARD seed 5 ease 0.03 sol 60 nodes 94
+L229 c11 f0 mix seed 3 ease 0.20 sol 46 nodes 394
+L230 c12 f0 glass seed 1 ease 0.07 sol 46 nodes 268
+L231 c12 f0 glass size2 seed 2 ease 0.07 sol 65 nodes 787
 L232 c12 f0 size1 seed 5 ease 0.05 sol 42 nodes 84
-L233 c12 f0 seed 2 ease 0.05 sol 42 nodes 212
-L234 c12 f0 seed 3 ease 0.05 sol 36 nodes 37
-L235 c12 f0 glass HARD size2 seed 2 ease 0.00 sol 69 nodes 622
+L233 c12 f0 glass seed 5 ease 0.15 sol 51 nodes 190
+L234 c12 f0 glass size1 seed 5 ease 0.10 sol 48 nodes 597
+L235 c12 f0 size2 HARD seed 1 ease 0.00 sol 58 nodes 983
 L236 c11 f0 seed 1 ease 0.05 sol 39 nodes 88
-L237 c12 f0 seed 2 ease 0.05 sol 43 nodes 203
-L238 c12 f0 HARD size1 seed 1 ease 0.00 sol 44 nodes 2952
+L237 c12 f0 glass size2 seed 3 ease 0.03 sol 85 nodes 947
+L238 c12 f0 size1 HARD seed 1 ease 0.00 sol 44 nodes 2952
 L239 c12 f0 glass seed 2 ease 0.15 sol 42 nodes 68
-L240 c10 f0 seed 4 ease 0.20 sol 37 nodes 76
-L241 c10 f0 seed 5 ease 0.13 sol 34 nodes 65
+L240 c10 f0 hid mix seed 3 ease 0.13 sol 37 nodes 42
+L241 c10 f0 mix seed 3 ease 0.20 sol 38 nodes 39
 L242 c10 f0 hid seed 1 ease 0.13 sol 40 nodes 90
-L243 c10 f0 seed 4 ease 0.10 sol 41 nodes 165
-L244 c10 f0 hid seed 3 ease 0.13 sol 38 nodes 84
-L245 c11 f0 HARD mix seed 2 ease 0.05 sol 50 nodes 147
+L243 c10 f0 hid mix seed 4 ease 0.17 sol 44 nodes 51
+L244 c10 f0 mix seed 2 ease 0.17 sol 38 nodes 47
+L245 c11 f0 hid HARD seed 1 ease 0.03 sol 41 nodes 238
 L246 c9 f0 seed 3 ease 0.33 sol 30 nodes 31
-L247 c10 f0 hid seed 3 ease 0.10 sol 38 nodes 44
-L248 c11 f0 HARD seed 4 ease 0.00 sol 43 nodes 70
-L249 c10 f0 hid seed 3 ease 0.07 sol 39 nodes 792
-L250 c11 f0 cork size1 seed 5 ease 0.07 sol 42 nodes 102
-L251 c11 f0 seed 2 ease 0.15 sol 38 nodes 39
-L252 c11 f0 seed 5 ease 0.10 sol 44 nodes 124
+L247 c10 f0 mix seed 2 ease 0.15 sol 39 nodes 88
+L248 c11 f0 hid HARD seed 4 ease 0.00 sol 43 nodes 70
+L249 c10 f0 hid mix seed 2 ease 0.20 sol 39 nodes 47
+L250 c11 f0 size1 seed 3 ease 0.10 sol 41 nodes 103
+L251 c11 f0 cork seed 1 ease 0.03 sol 44 nodes 351
+L252 c11 f0 cork size1 seed 1 ease 0.00 sol 42 nodes 4364
 L253 c11 f0 size2 seed 5 ease 0.03 sol 50 nodes 468
 L254 c11 f0 cork seed 5 ease 0.13 sol 38 nodes 57
-L255 c12 f0 HARD seed 1 ease 0.00 sol 48 nodes 2097
-L256 c10 f0 size1 seed 5 ease 0.42 sol 32 nodes 52
-L257 c11 f0 seed 1 ease 0.03 sol 38 nodes 2477
-L258 c12 f0 cork HARD seed 1 ease 0.00 sol 41 nodes 870
+L255 c12 f0 cork size2 HARD seed 1 ease 0.00 sol 63 nodes 3004
+L256 c10 f0 seed 1 ease 0.15 sol 35 nodes 175
+L257 c11 f0 cork seed 1 ease 0.00 sol 36 nodes 122
+L258 c12 f0 cork size1 HARD seed 2 ease 0.00 sol 47 nodes 1206
 L259 c11 f0 size2 seed 2 ease 0.07 sol 50 nodes 574
-L260 c12 f0 seed 5 ease 0.03 sol 44 nodes 53
-L261 c12 f0 wet seed 1 ease 0.05 sol 40 nodes 49
+L260 c12 f0 wet seed 5 ease 0.07 sol 44 nodes 53
+L261 c12 f0 hid wet seed 1 ease 0.05 sol 40 nodes 49
 L262 c12 f0 hid seed 3 ease 0.03 sol 49 nodes 169
-L263 c12 f0 seed 1 ease 0.05 sol 45 nodes 140
+L263 c12 f0 wet seed 1 ease 0.05 sol 45 nodes 140
 L264 c12 f0 hid wet seed 2 ease 0.15 sol 42 nodes 105
-L265 c12 f0 HARD seed 4 ease 0.00 sol 46 nodes 584
+L265 c12 f0 hid HARD seed 4 ease 0.00 sol 46 nodes 584
 L266 c11 f0 seed 4 ease 0.72 sol 35 nodes 36
 L267 c12 f0 hid wet seed 4 ease 0.15 sol 37 nodes 39
-L268 c12 f0 HARD seed 3 ease 0.00 sol 45 nodes 413
-L269 c12 f0 hid seed 2 ease 0.07 sol 40 nodes 40
-L270 c10 f0 cork seed 7 ease 0.05 sol 33 nodes 36
-L271 c10 f1 seed 1 ease 0.05 sol 49 nodes 989
-L272 c10 f0 seed 2 ease 0.13 sol 37 nodes 70
-L273 c10 f2 seed 3 ease 0.15 sol 40 nodes 42
+L268 c12 f0 hid HARD seed 3 ease 0.00 sol 45 nodes 413
+L269 c12 f0 wet seed 3 ease 0.07 sol 45 nodes 99
+L270 c10 f1 cork seed 7 ease 0.10 sol 37 nodes 544
+L271 c10 f0 cork seed 4 ease 0.07 sol 39 nodes 77
+L272 c10 f1 seed 2 ease 0.10 sol 39 nodes 64
+L273 c10 f2 cork seed 5 ease 0.17 sol 39 nodes 46
 L274 c10 f0 cork seed 3 ease 0.07 sol 38 nodes 57
 L275 c11 f1 HARD seed 1 ease 0.00 sol 42 nodes 125
 L276 c9 f0 seed 4 ease 0.42 sol 30 nodes 52
-L277 c10 f2 seed 4 ease 0.10 sol 48 nodes 91
-L278 c11 f0 cork HARD seed 2 ease 0.00 sol 38 nodes 112
-L279 c10 f1 seed 3 ease 0.17 sol 40 nodes 46
-L280 c11 f0 seed 3 ease 0.13 sol 40 nodes 113
-L281 c11 f0 seed 4 ease 0.20 sol 37 nodes 40
-L282 c11 f0 hid seed 1 ease 0.13 sol 40 nodes 57
+L277 c10 f0 cork seed 2 ease 0.15 sol 41 nodes 99
+L278 c11 f1 HARD seed 2 ease 0.00 sol 38 nodes 197
+L279 c10 f1 cork seed 3 ease 0.03 sol 44 nodes 74
+L280 c11 f0 crust seed 2 ease 0.05 sol 38 nodes 227
+L281 c11 f0 hid seed 4 ease 0.20 sol 37 nodes 40
+L282 c11 f0 hid crust seed 1 ease 0.15 sol 41 nodes 77
 L283 c11 f0 crust seed 5 ease 0.05 sol 42 nodes 97
 L284 c11 f0 hid seed 4 ease 0.07 sol 37 nodes 2186
-L285 c12 f0 HARD seed 1 ease 0.00 sol 45 nodes 479
+L285 c12 f0 hid crust HARD seed 1 ease 0.00 sol 45 nodes 479
 L286 c10 f0 seed 5 ease 0.23 sol 33 nodes 48
 L287 c11 f0 hid seed 4 ease 0.10 sol 33 nodes 33
-L288 c12 f0 crust HARD seed 1 ease 0.00 sol 43 nodes 3434
-L289 c11 f0 hid seed 1 ease 0.00 sol 38 nodes 2610
-L290 c12 f0 seed 1 ease 0.13 sol 39 nodes 142
+L288 c12 f0 hid crust HARD seed 1 ease 0.00 sol 43 nodes 3434
+L289 c11 f0 crust seed 4 ease 0.05 sol 40 nodes 97
+L290 c12 f0 wet seed 1 ease 0.13 sol 39 nodes 142
 L291 c12 f0 wet glass seed 1 ease 0.00 sol 48 nodes 216
-L292 c12 f0 seed 4 ease 0.03 sol 42 nodes 159
-L293 c12 f0 seed 3 ease 0.05 sol 40 nodes 51
-L294 c12 f0 wet seed 5 ease 0.05 sol 40 nodes 649
+L292 c12 f0 glass seed 4 ease 0.13 sol 57 nodes 506
+L293 c12 f0 wet seed 1 ease 0.00 sol 42 nodes 71
+L294 c12 f0 wet glass seed 5 ease 0.10 sol 57 nodes 185
 L295 c12 f0 glass HARD seed 2 ease 0.00 sol 54 nodes 5179
 L296 c11 f0 seed 1 ease 0.05 sol 38 nodes 40
-L297 c12 f0 wet seed 2 ease 0.13 sol 44 nodes 53
-L298 c12 f0 HARD seed 1 ease 0.00 sol 47 nodes 234
-L299 c12 f0 glass seed 4 ease 0.17 sol 47 nodes 75
-L300 c9 f0 TEACH GRAND seed 2 ease 0.65 sol 37 nodes 40
+L297 c12 f0 wet glass seed 2 ease 0.17 sol 64 nodes 74
+L298 c12 f0 glass HARD seed 1 ease 0.00 sol 51 nodes 235
+L299 c12 f0 wet seed 2 ease 0.05 sol 44 nodes 202
+L300 c9 f0 GRAND TEACH seed 2 ease 0.65 sol 37 nodes 40
+L301 c10 f0 cork seed 1 ease 0.07 sol 34 nodes 603
+L302 c10 f0 crust seed 4 ease 0.13 sol 40 nodes 127
+L303 c10 f0 cork crust seed 5 ease 0.07 sol 34 nodes 37
+L304 c10 f0 cork seed 1 ease 0.05 sol 35 nodes 46
+L305 c11 f0 crust HARD seed 1 ease 0.00 sol 45 nodes 574
+L306 c9 f0 seed 2 ease 0.78 sol 28 nodes 28
+L307 c10 f0 cork seed 6 ease 0.13 sol 35 nodes 47
+L308 c11 f0 crust HARD seed 2 ease 0.00 sol 43 nodes 79
+L309 c10 f0 cork crust seed 1 ease 0.03 sol 34 nodes 62
+L310 c11 f1 seed 1 ease 0.13 sol 39 nodes 39
+L311 c11 f0 glass seed 3 ease 0.15 sol 59 nodes 159
+L312 c11 f1 glass seed 5 ease 0.15 sol 45 nodes 1562
+L313 c11 f2 seed 2 ease 0.20 sol 39 nodes 84
+L314 c11 f0 glass seed 5 ease 0.05 sol 74 nodes 195
+L315 c12 f1 glass HARD seed 2 ease 0.00 sol 62 nodes 347
+L316 c10 f0 seed 3 ease 0.15 sol 36 nodes 64
+L317 c11 f0 glass seed 3 ease 0.10 sol 48 nodes 60
+L318 c12 f1 glass HARD seed 2 ease 0.00 sol 61 nodes 4900
+L319 c11 f1 seed 1 ease 0.03 sol 45 nodes 310
+L320 c12 f0 cork seed 1 ease 0.00 sol 47 nodes 2847
+L321 c12 f0 wet cork seed 2 ease 0.03 sol 41 nodes 62
+L322 c12 f0 wet seed 1 ease 0.00 sol 45 nodes 105
+L323 c12 f0 cork seed 6 ease 0.05 sol 39 nodes 49
+L324 c12 f0 wet cork seed 1 ease 0.05 sol 46 nodes 285
+L325 c12 f0 wet HARD seed 2 ease 0.00 sol 41 nodes 155
+L326 c11 f0 seed 4 ease 0.17 sol 40 nodes 78
+L327 c12 f0 wet cork seed 1 ease 0.00 sol 41 nodes 54
+L328 c12 f0 wet HARD seed 2 ease 0.00 sol 44 nodes 139
+L329 c12 f0 cork seed 1 ease 0.05 sol 40 nodes 51
+L330 c10 f0 hid glass seed 5 ease 0.15 sol 42 nodes 52
+L331 c10 f0 hid seed 3 ease 0.17 sol 34 nodes 35
+L332 c10 f0 glass seed 5 ease 0.23 sol 40 nodes 61
+L333 c10 f0 hid glass seed 2 ease 0.17 sol 36 nodes 46
+L334 c10 f0 hid seed 4 ease 0.23 sol 35 nodes 88
+L335 c11 f0 glass HARD seed 3 ease 0.03 sol 60 nodes 5427
+L336 c9 f0 seed 3 ease 0.33 sol 31 nodes 33
+L337 c10 f0 hid seed 5 ease 0.15 sol 34 nodes 69
+L338 c11 f0 glass HARD seed 7 ease 0.00 sol 48 nodes 5148
+L339 c10 f0 hid glass seed 2 ease 0.13 sol 39 nodes 76
+L340 c11 f0 size1 seed 2 ease 0.10 sol 39 nodes 59
+L341 c11 f0 mix seed 4 ease 0.17 sol 62 nodes 167
+L342 c11 f0 size1 mix seed 3 ease 0.20 sol 49 nodes 379
+L343 c11 f0 size2 seed 3 ease 0.07 sol 46 nodes 298
+L344 c11 f0 mix seed 4 ease 0.20 sol 48 nodes 363
+L345 c12 f0 size2 mix HARD seed 4 ease 0.00 sol 57 nodes 199
+L346 c10 f0 seed 1 ease 0.20 sol 36 nodes 43
+L347 c11 f0 mix seed 2 ease 0.17 sol 42 nodes 76
+L348 c12 f0 size1 mix HARD seed 5 ease 0.00 sol 60 nodes 273
+L349 c11 f0 size2 seed 2 ease 0.15 sol 41 nodes 50
+L350 c12 f0 crust seed 1 ease 0.07 sol 43 nodes 80
+L351 c12 f0 crust mix seed 3 ease 0.20 sol 43 nodes 70
+L352 c12 f0 mix seed 1 ease 0.30 sol 71 nodes 335
+L353 c12 f0 crust seed 1 ease 0.20 sol 42 nodes 73
+L354 c12 f0 crust mix seed 4 ease 0.20 sol 48 nodes 172
+L355 c12 f0 mix HARD seed 4 ease 0.00 sol 47 nodes 61
+L356 c11 f0 seed 5 ease 0.23 sol 38 nodes 86
+L357 c12 f0 crust mix seed 4 ease 0.13 sol 42 nodes 44
+L358 c12 f0 mix HARD seed 8 ease 0.00 sol 57 nodes 206
+L359 c12 f0 crust seed 5 ease 0.07 sol 52 nodes 385
+L360 c10 f0 glass size1 seed 2 ease 0.03 sol 47 nodes 434
+L361 c10 f0 size2 seed 2 ease 0.05 sol 36 nodes 42
+L362 c10 f0 glass seed 5 ease 0.15 sol 51 nodes 131
+L363 c10 f0 glass size2 seed 5 ease 0.23 sol 47 nodes 62
+L364 c10 f0 size1 seed 2 ease 0.10 sol 37 nodes 86
+L365 c11 f0 glass HARD seed 1 ease 0.00 sol 75 nodes 182
+L366 c9 f0 seed 1 ease 0.28 sol 33 nodes 76
+L367 c10 f0 size2 seed 3 ease 0.13 sol 33 nodes 34
+L368 c11 f0 glass HARD seed 4 ease 0.00 sol 50 nodes 52
+L369 c10 f0 glass size2 seed 2 ease 0.17 sol 71 nodes 77
+L370 c11 f0 mix seed 1 ease 0.13 sol 46 nodes 59
+L371 c11 f0 hid seed 4 ease 0.10 sol 36 nodes 38
+L372 c11 f0 hid mix seed 3 ease 0.17 sol 44 nodes 63
+L373 c11 f0 mix seed 2 ease 0.20 sol 43 nodes 102
+L374 c11 f0 hid seed 4 ease 0.20 sol 39 nodes 43
+L375 c12 f0 hid mix HARD seed 2 ease 0.00 sol 51 nodes 138
+L376 c10 f0 seed 1 ease 0.10 sol 38 nodes 52
+L377 c11 f0 hid seed 3 ease 0.23 sol 40 nodes 99
+L378 c12 f0 hid mix HARD seed 1 ease 0.05 sol 53 nodes 125
+L379 c11 f0 mix seed 2 ease 0.17 sol 48 nodes 131
+L380 c12 f0 cork seed 4 ease 0.03 sol 41 nodes 3588
+L381 c12 f0 cork size2 seed 1 ease 0.00 sol 45 nodes 118
+L382 c12 f0 size1 seed 3 ease 0.07 sol 45 nodes 50
+L383 c12 f0 cork seed 1 ease 0.00 sol 46 nodes 93
+L384 c12 f0 cork size1 seed 5 ease 0.05 sol 48 nodes 194
+L385 c12 f0 size2 HARD seed 1 ease 0.00 sol 61 nodes 438
+L386 c11 f0 seed 2 ease 0.07 sol 38 nodes 152
+L387 c12 f0 cork size2 seed 1 ease 0.00 sol 49 nodes 236
+L388 c12 f0 size1 HARD seed 1 ease 0.00 sol 45 nodes 96
+L389 c12 f0 cork seed 3 ease 0.00 sol 42 nodes 1243
+L390 c10 f0 hid wet seed 3 ease 0.15 sol 35 nodes 38
+L391 c10 f0 hid seed 1 ease 0.15 sol 36 nodes 38
+L392 c10 f0 wet seed 2 ease 0.13 sol 30 nodes 34
+L393 c10 f0 hid wet seed 3 ease 0.15 sol 35 nodes 82
+L394 c10 f0 hid seed 5 ease 0.13 sol 32 nodes 59
+L395 c11 f0 wet HARD seed 4 ease 0.00 sol 40 nodes 282
+L396 c9 f0 seed 5 ease 0.38 sol 36 nodes 43
+L397 c10 f0 hid seed 3 ease 0.10 sol 39 nodes 47
+L398 c11 f0 wet HARD seed 6 ease 0.00 sol 49 nodes 553
+L399 c10 f0 hid wet seed 3 ease 0.20 sol 36 nodes 64
+L400 c10 f0 GRAND TEACH seed 1 ease 0.70 sol 46 nodes 56
+L401 c11 f2 seed 1 ease 0.03 sol 43 nodes 82
+L402 c11 f1 cork seed 2 ease 0.00 sol 39 nodes 225
+L403 c11 f0 cork seed 1 ease 0.05 sol 40 nodes 44
+L404 c11 f1 seed 3 ease 0.20 sol 38 nodes 41
+L405 c12 f2 cork HARD seed 1 ease 0.00 sol 40 nodes 58
+L406 c10 f0 seed 3 ease 0.13 sol 34 nodes 54
+L407 c11 f1 seed 3 ease 0.03 sol 44 nodes 243
+L408 c12 f1 cork HARD seed 2 ease 0.00 sol 43 nodes 423
+L409 c11 f0 cork seed 1 ease 0.00 sol 37 nodes 176
+L410 c12 f0 hid seed 3 ease 0.03 sol 43 nodes 435
+L411 c12 f0 hid crust seed 4 ease 0.03 sol 43 nodes 1976
+L412 c12 f0 crust seed 3 ease 0.03 sol 36 nodes 431
+L413 c12 f0 hid seed 2 ease 0.03 sol 44 nodes 661
+L414 c12 f0 hid crust seed 3 ease 0.07 sol 42 nodes 70
+L415 c12 f0 crust HARD seed 3 ease 0.00 sol 41 nodes 53
+L416 c11 f0 seed 5 ease 0.28 sol 39 nodes 59
+L417 c12 f0 hid crust seed 1 ease 0.10 sol 38 nodes 45
+L418 c12 f0 crust HARD seed 2 ease 0.00 sol 45 nodes 196
+L419 c12 f0 hid seed 5 ease 0.03 sol 45 nodes 90
+L420 c10 f0 wet glass seed 2 ease 0.13 sol 49 nodes 55
+L421 c10 f0 glass seed 2 ease 0.20 sol 55 nodes 79
+L422 c10 f0 wet seed 4 ease 0.13 sol 38 nodes 84
+L423 c10 f0 wet glass seed 2 ease 0.23 sol 32 nodes 41
+L424 c10 f0 glass seed 3 ease 0.20 sol 36 nodes 45
+L425 c11 f0 wet HARD seed 3 ease 0.00 sol 38 nodes 213
+L426 c9 f0 seed 1 ease 0.23 sol 34 nodes 64
+L427 c10 f0 glass seed 2 ease 0.15 sol 47 nodes 57
+L428 c11 f0 wet HARD seed 1 ease 0.00 sol 37 nodes 232
+L429 c10 f0 wet glass seed 4 ease 0.17 sol 39 nodes 82
+L430 c11 f0 cork seed 1 ease 0.00 sol 43 nodes 4231
+L431 c11 f0 crust seed 2 ease 0.13 sol 38 nodes 65
+L432 c11 f0 cork crust seed 1 ease 0.00 sol 41 nodes 180
+L433 c11 f0 cork seed 1 ease 0.10 sol 40 nodes 53
+L434 c11 f0 crust seed 5 ease 0.20 sol 35 nodes 47
+L435 c12 f0 cork crust HARD seed 1 ease 0.00 sol 50 nodes 1291
+L436 c10 f0 seed 5 ease 0.30 sol 33 nodes 36
+L437 c11 f0 crust seed 1 ease 0.15 sol 42 nodes 75
+L438 c12 f0 cork crust HARD seed 1 ease 0.00 sol 42 nodes 193
+L439 c11 f0 cork seed 5 ease 0.05 sol 39 nodes 97
+L440 c12 f0 glass seed 4 ease 0.13 sol 48 nodes 49
+L441 c12 f2 glass seed 4 ease 0.10 sol 66 nodes 1200
+L442 c12 f1 seed 1 ease 0.00 sol 44 nodes 404
+L443 c12 f0 glass seed 1 ease 0.20 sol 42 nodes 105
+L444 c12 f1 glass seed 3 ease 0.03 sol 55 nodes 275
+L445 c12 f2 HARD seed 1 ease 0.00 sol 46 nodes 252
+L446 c11 f0 seed 5 ease 0.07 sol 46 nodes 72
+L447 c12 f1 glass seed 5 ease 0.17 sol 57 nodes 417
+L448 c12 f1 HARD seed 1 ease 0.00 sol 41 nodes 45
+L449 c12 f0 glass seed 1 ease 0.13 sol 46 nodes 54
+L450 c10 f0 wet cork seed 1 ease 0.07 sol 33 nodes 48
+L451 c10 f0 wet seed 3 ease 0.25 sol 37 nodes 70
+L452 c10 f0 cork seed 5 ease 0.23 sol 35 nodes 93
+L453 c10 f0 wet cork seed 2 ease 0.13 sol 36 nodes 72
+L454 c10 f0 wet seed 2 ease 0.13 sol 36 nodes 249
+L455 c11 f0 cork HARD seed 2 ease 0.00 sol 49 nodes 1291
+L456 c9 f0 seed 5 ease 0.30 sol 33 nodes 36
+L457 c10 f0 wet seed 1 ease 0.07 sol 36 nodes 84
+L458 c11 f0 cork HARD seed 2 ease 0.00 sol 40 nodes 67
+L459 c10 f0 wet cork seed 1 ease 0.05 sol 36 nodes 230
+L460 c11 f0 hid seed 2 ease 0.23 sol 39 nodes 71
+L461 c11 f0 glass seed 1 ease 0.10 sol 71 nodes 758
+L462 c11 f0 hid glass seed 2 ease 0.15 sol 56 nodes 101
+L463 c11 f0 hid seed 3 ease 0.15 sol 41 nodes 129
+L464 c11 f0 glass seed 4 ease 0.15 sol 64 nodes 95
+L465 c12 f0 hid glass HARD seed 7 ease 0.00 sol 46 nodes 1412
+L466 c10 f0 seed 1 ease 0.07 sol 42 nodes 66
+L467 c11 f0 glass seed 5 ease 0.20 sol 51 nodes 66
+L468 c12 f0 hid glass HARD seed 1 ease 0.00 sol 44 nodes 46
+L469 c11 f0 hid seed 3 ease 0.05 sol 39 nodes 174
+L470 c12 f0 mix seed 4 ease 0.17 sol 44 nodes 67
+L471 c12 f0 size2 mix seed 4 ease 0.10 sol 68 nodes 127
+L472 c12 f0 size1 seed 3 ease 0.25 sol 46 nodes 50
+L473 c12 f0 mix seed 3 ease 0.20 sol 46 nodes 55
+L474 c12 f0 size1 mix seed 1 ease 0.13 sol 79 nodes 212
+L475 c12 f0 size2 HARD seed 1 ease 0.00 sol 46 nodes 365
+L476 c11 f0 seed 1 ease 0.05 sol 39 nodes 85
+L477 c12 f0 size2 mix seed 2 ease 0.23 sol 64 nodes 424
+L478 c12 f0 size1 HARD seed 1 ease 0.00 sol 55 nodes 1571
+L479 c12 f0 mix seed 4 ease 0.17 sol 51 nodes 182
+L480 c10 f0 crust mix seed 4 ease 0.10 sol 44 nodes 123
+L481 c10 f0 mix seed 1 ease 0.20 sol 43 nodes 55
+L482 c10 f0 crust seed 1 ease 0.17 sol 32 nodes 39
+L483 c10 f0 crust mix seed 5 ease 0.23 sol 46 nodes 62
+L484 c10 f0 mix seed 3 ease 0.17 sol 42 nodes 74
+L485 c11 f0 crust HARD seed 1 ease 0.00 sol 43 nodes 200
+L486 c9 f0 seed 4 ease 0.35 sol 35 nodes 48
+L487 c10 f0 mix seed 4 ease 0.20 sol 44 nodes 133
+L488 c11 f0 crust HARD seed 5 ease 0.00 sol 36 nodes 90
+L489 c10 f0 crust mix seed 4 ease 0.15 sol 44 nodes 170
+L490 c11 f0 size1 seed 1 ease 0.13 sol 39 nodes 62
+L491 c11 f0 glass seed 3 ease 0.25 sol 112 nodes 828
+L492 c11 f0 glass size1 seed 5 ease 0.15 sol 52 nodes 130
+L493 c11 f0 size2 seed 4 ease 0.25 sol 41 nodes 976
+L494 c11 f0 glass seed 3 ease 0.17 sol 46 nodes 194
+L495 c12 f0 glass size2 HARD seed 2 ease 0.00 sol 92 nodes 627
+L496 c10 f0 seed 5 ease 0.35 sol 33 nodes 49
+L497 c11 f0 glass seed 3 ease 0.15 sol 38 nodes 319
+L498 c12 f0 glass size1 HARD seed 6 ease 0.00 sol 52 nodes 8217
+L499 c11 f0 size2 seed 2 ease 0.03 sol 63 nodes 626
+L500 c11 f0 GRAND TEACH seed 1 ease 0.47 sol 45 nodes 69
+L501 c12 f0 hid mix seed 1 ease 0.20 sol 46 nodes 75
+L502 c12 f0 mix seed 1 ease 0.25 sol 44 nodes 49
+L503 c12 f0 hid seed 1 ease 0.03 sol 43 nodes 49
+L504 c12 f0 hid mix seed 2 ease 0.13 sol 48 nodes 82
+L505 c12 f0 mix HARD seed 1 ease 0.00 sol 49 nodes 118
+L506 c11 f0 seed 1 ease 0.15 sol 38 nodes 57
+L507 c12 f0 hid mix seed 3 ease 0.17 sol 49 nodes 78
+L508 c12 f0 mix HARD seed 5 ease 0.00 sol 89 nodes 281
+L509 c12 f0 hid seed 3 ease 0.10 sol 40 nodes 50
+L510 c10 f0 cork size1 seed 2 ease 0.13 sol 37 nodes 91
+L511 c10 f0 size2 seed 5 ease 0.17 sol 35 nodes 87
+L512 c10 f0 cork seed 5 ease 0.10 sol 33 nodes 38
+L513 c10 f0 cork size2 seed 2 ease 0.07 sol 43 nodes 113
+L514 c10 f0 size1 seed 1 ease 0.17 sol 33 nodes 40
+L515 c11 f0 cork HARD seed 1 ease 0.00 sol 37 nodes 109
+L516 c9 f0 seed 3 ease 0.45 sol 32 nodes 32
+L517 c10 f0 size2 seed 4 ease 0.15 sol 41 nodes 362
+L518 c11 f0 cork HARD seed 2 ease 0.00 sol 46 nodes 9642
+L519 c10 f0 cork size2 seed 5 ease 0.07 sol 37 nodes 71
+L520 c11 f0 hid seed 5 ease 0.07 sol 44 nodes 92
+L521 c11 f0 wet seed 1 ease 0.05 sol 40 nodes 95
+L522 c11 f0 hid wet seed 4 ease 0.10 sol 39 nodes 63
+L523 c11 f0 hid seed 2 ease 0.05 sol 39 nodes 40
+L524 c11 f0 wet seed 4 ease 0.07 sol 35 nodes 45
+L525 c12 f0 hid wet HARD seed 1 ease 0.00 sol 42 nodes 217
+L526 c10 f0 seed 3 ease 0.28 sol 38 nodes 44
+L527 c11 f0 wet seed 4 ease 0.10 sol 46 nodes 147
+L528 c12 f0 hid wet HARD seed 1 ease 0.00 sol 41 nodes 157
+L529 c11 f0 hid seed 2 ease 0.13 sol 46 nodes 214
+L530 c12 f1 seed 5 ease 0.03 sol 46 nodes 245
+L531 c12 f1 cork seed 4 ease 0.05 sol 46 nodes 366
+L532 c12 f0 cork seed 4 ease 0.05 sol 47 nodes 211
+L533 c12 f2 seed 3 ease 0.03 sol 44 nodes 635
+L534 c12 f1 cork seed 1 ease 0.00 sol 45 nodes 349
+L535 c12 f0 cork HARD seed 1 ease 0.00 sol 43 nodes 3359
+L536 c11 f0 seed 5 ease 0.07 sol 40 nodes 120
+L537 c12 f2 cork seed 1 ease 0.00 sol 42 nodes 767
+L538 c12 f0 cork HARD seed 1 ease 0.00 sol 45 nodes 1670
+L539 c12 f1 seed 2 ease 0.03 sol 49 nodes 82
+L540 c10 f0 hid crust seed 2 ease 0.13 sol 36 nodes 102
+L541 c10 f0 crust seed 1 ease 0.15 sol 34 nodes 91
+L542 c10 f0 hid seed 5 ease 0.07 sol 33 nodes 206
+L543 c10 f0 hid crust seed 3 ease 0.13 sol 38 nodes 71
+L544 c10 f0 crust seed 2 ease 0.13 sol 33 nodes 95
+L545 c11 f0 hid HARD seed 6 ease 0.00 sol 46 nodes 526
+L546 c9 f0 seed 5 ease 0.55 sol 28 nodes 28
+L547 c10 f0 crust seed 4 ease 0.05 sol 39 nodes 124
+L548 c11 f0 hid HARD seed 1 ease 0.00 sol 38 nodes 175
+L549 c10 f0 hid crust seed 5 ease 0.20 sol 34 nodes 44
+L550 c11 f0 glass seed 5 ease 0.20 sol 49 nodes 945
+L551 c11 f0 wet seed 2 ease 0.07 sol 35 nodes 36
+L552 c11 f0 wet glass seed 3 ease 0.17 sol 40 nodes 68
+L553 c11 f0 glass seed 3 ease 0.07 sol 44 nodes 45
+L554 c11 f0 wet seed 4 ease 0.07 sol 39 nodes 87
+L555 c12 f0 wet glass HARD seed 1 ease 0.00 sol 44 nodes 109
+L556 c10 f0 seed 5 ease 0.13 sol 35 nodes 37
+L557 c11 f0 wet seed 1 ease 0.13 sol 34 nodes 35
+L558 c12 f0 wet glass HARD seed 1 ease 0.00 sol 45 nodes 297
+L559 c11 f0 glass seed 3 ease 0.15 sol 47 nodes 162
+L560 c12 f0 crust seed 5 ease 0.15 sol 45 nodes 59
+L561 c12 f0 cork crust seed 2 ease 0.03 sol 42 nodes 117
+L562 c12 f0 cork seed 1 ease 0.00 sol 45 nodes 55
+L563 c12 f0 crust seed 5 ease 0.05 sol 43 nodes 116
+L564 c12 f0 cork crust seed 1 ease 0.00 sol 43 nodes 177
+L565 c12 f0 cork HARD seed 1 ease 0.00 sol 42 nodes 259
+L566 c11 f0 seed 5 ease 0.15 sol 37 nodes 358
+L567 c12 f0 cork crust seed 2 ease 0.03 sol 39 nodes 260
+L568 c12 f0 cork HARD seed 1 ease 0.00 sol 44 nodes 79
+L569 c12 f0 crust seed 1 ease 0.05 sol 43 nodes 166
+L570 c10 f1 glass seed 1 ease 0.10 sol 36 nodes 101
+L571 c10 f1 seed 5 ease 0.10 sol 39 nodes 109
+L572 c10 f0 glass seed 4 ease 0.28 sol 37 nodes 113
+L573 c10 f2 glass seed 5 ease 0.20 sol 41 nodes 42
+L574 c10 f1 seed 4 ease 0.17 sol 35 nodes 42
+L575 c11 f0 glass HARD seed 4 ease 0.03 sol 50 nodes 313
+L576 c9 f0 seed 2 ease 0.35 sol 37 nodes 42
+L577 c10 f2 seed 5 ease 0.20 sol 34 nodes 38
+L578 c11 f0 glass HARD seed 4 ease 0.00 sol 57 nodes 754
+L579 c10 f1 glass seed 4 ease 0.23 sol 39 nodes 58
+L580 c11 f0 wet seed 5 ease 0.13 sol 41 nodes 45
+L581 c11 f0 cork seed 1 ease 0.00 sol 41 nodes 94
+L582 c11 f0 wet cork seed 3 ease 0.03 sol 42 nodes 77
+L583 c11 f0 wet seed 1 ease 0.10 sol 38 nodes 50
+L584 c11 f0 cork seed 1 ease 0.03 sol 36 nodes 418
+L585 c12 f0 wet cork HARD seed 1 ease 0.00 sol 47 nodes 167
+L586 c10 f0 seed 5 ease 0.50 sol 33 nodes 35
+L587 c11 f0 cork seed 2 ease 0.23 sol 35 nodes 382
+L588 c12 f0 wet cork HARD seed 3 ease 0.00 sol 45 nodes 221
+L589 c11 f0 wet seed 5 ease 0.23 sol 36 nodes 100
+L590 c12 f0 glass seed 4 ease 0.07 sol 73 nodes 819
+L591 c12 f0 hid glass seed 2 ease 0.05 sol 43 nodes 111
+L592 c12 f0 hid seed 1 ease 0.15 sol 39 nodes 41
+L593 c12 f0 glass seed 2 ease 0.05 sol 47 nodes 124
+L594 c12 f0 hid glass seed 2 ease 0.05 sol 91 nodes 1195
+L595 c12 f0 hid HARD seed 1 ease 0.00 sol 46 nodes 77
+L596 c11 f0 seed 3 ease 0.03 sol 40 nodes 143
+L597 c12 f0 hid glass seed 2 ease 0.17 sol 41 nodes 155
+L598 c12 f0 hid HARD seed 1 ease 0.00 sol 40 nodes 57
+L599 c12 f0 glass seed 1 ease 0.03 sol 54 nodes 165
+L600 c9 f0 GRAND TEACH seed 1 ease 0.80 sol 42 nodes 56
+L601 c10 f0 size2 seed 3 ease 0.10 sol 38 nodes 78
+L602 c10 f0 mix seed 4 ease 0.17 sol 39 nodes 42
+L603 c10 f0 size2 mix seed 2 ease 0.15 sol 61 nodes 218
+L604 c10 f0 size1 seed 3 ease 0.07 sol 39 nodes 239
+L605 c11 f0 mix HARD seed 2 ease 0.13 sol 43 nodes 83
+L606 c9 f0 seed 3 ease 0.60 sol 28 nodes 49
+L607 c10 f0 size2 seed 1 ease 0.20 sol 33 nodes 34
+L608 c11 f0 mix HARD seed 4 ease 0.00 sol 54 nodes 338
+L609 c10 f0 size2 mix seed 5 ease 0.10 sol 46 nodes 190
+L610 c11 f0 mix seed 2 ease 0.17 sol 39 nodes 41
+L611 c11 f0 crust seed 1 ease 0.15 sol 36 nodes 49
+L612 c11 f0 crust mix seed 3 ease 0.25 sol 59 nodes 243
+L613 c11 f0 mix seed 4 ease 0.20 sol 60 nodes 170
+L614 c11 f0 crust seed 2 ease 0.05 sol 41 nodes 62
+L615 c12 f0 crust mix HARD seed 1 ease 0.00 sol 48 nodes 114
+L616 c10 f0 seed 1 ease 0.25 sol 36 nodes 47
+L617 c11 f0 crust seed 5 ease 0.20 sol 39 nodes 154
+L618 c12 f0 crust mix HARD seed 1 ease 0.00 sol 49 nodes 65
+L619 c11 f0 mix seed 4 ease 0.15 sol 55 nodes 119
+L620 c12 f0 glass seed 3 ease 0.10 sol 41 nodes 49
+L621 c12 f0 glass size2 seed 2 ease 0.07 sol 60 nodes 159
+L622 c12 f0 size1 seed 5 ease 0.10 sol 44 nodes 133
+L623 c12 f0 glass seed 1 ease 0.03 sol 55 nodes 1254
+L624 c12 f0 glass size1 seed 1 ease 0.10 sol 100 nodes 3309
+L625 c12 f0 size2 HARD seed 1 ease 0.00 sol 70 nodes 875
+L626 c11 f0 seed 2 ease 0.03 sol 45 nodes 629
+L627 c12 f0 glass size2 seed 5 ease 0.15 sol 70 nodes 381
+L628 c12 f0 size1 HARD seed 1 ease 0.00 sol 51 nodes 192
+L629 c12 f0 glass seed 5 ease 0.15 sol 41 nodes 71
+L630 c10 f0 hid mix seed 2 ease 0.13 sol 43 nodes 48
+L631 c10 f0 mix seed 1 ease 0.17 sol 41 nodes 75
+L632 c10 f0 hid seed 5 ease 0.23 sol 37 nodes 63
+L633 c10 f0 hid mix seed 3 ease 0.20 sol 37 nodes 42
+L634 c10 f0 mix seed 2 ease 0.23 sol 44 nodes 50
+L635 c11 f0 hid HARD seed 1 ease 0.00 sol 42 nodes 294
+L636 c9 f0 seed 5 ease 0.55 sol 33 nodes 36
+L637 c10 f0 mix seed 5 ease 0.17 sol 53 nodes 59
+L638 c11 f0 hid HARD seed 2 ease 0.00 sol 44 nodes 3580
+L639 c10 f0 hid mix seed 2 ease 0.17 sol 49 nodes 86
+L640 c11 f0 size1 seed 2 ease 0.10 sol 44 nodes 261
+L641 c11 f0 cork seed 3 ease 0.03 sol 40 nodes 59
+L642 c11 f0 cork size1 seed 5 ease 0.20 sol 41 nodes 71
+L643 c11 f0 size2 seed 1 ease 0.05 sol 43 nodes 134
+L644 c11 f0 cork seed 5 ease 0.07 sol 37 nodes 60
+L645 c12 f0 cork size2 HARD seed 1 ease 0.00 sol 52 nodes 301
+L646 c10 f0 seed 4 ease 0.15 sol 36 nodes 38
+L647 c11 f0 cork seed 4 ease 0.10 sol 39 nodes 66
+L648 c12 f0 cork size1 HARD seed 2 ease 0.00 sol 40 nodes 1176
+L649 c11 f0 size2 seed 2 ease 0.10 sol 40 nodes 43
+L650 c12 f0 wet seed 1 ease 0.00 sol 45 nodes 94
+L651 c12 f0 hid wet seed 5 ease 0.15 sol 41 nodes 65
+L652 c12 f0 hid seed 4 ease 0.25 sol 37 nodes 37
+L653 c12 f0 wet seed 2 ease 0.05 sol 43 nodes 44
+L654 c12 f0 hid wet seed 2 ease 0.03 sol 47 nodes 254
+L655 c12 f0 hid HARD seed 1 ease 0.00 sol 42 nodes 10252
+L656 c11 f0 seed 4 ease 0.17 sol 38 nodes 733
+L657 c12 f0 hid wet seed 1 ease 0.05 sol 45 nodes 244
+L658 c12 f0 hid HARD seed 1 ease 0.00 sol 41 nodes 130
+L659 c12 f0 wet seed 4 ease 0.07 sol 46 nodes 72
+L660 c10 f1 cork seed 1 ease 0.05 sol 36 nodes 61
+L661 c10 f0 cork seed 4 ease 0.03 sol 36 nodes 70
+L662 c10 f1 seed 4 ease 0.17 sol 43 nodes 50
+L663 c10 f1 cork seed 1 ease 0.05 sol 34 nodes 50
+L664 c10 f0 cork seed 3 ease 0.05 sol 33 nodes 37
+L665 c11 f2 HARD seed 4 ease 0.00 sol 43 nodes 179
+L666 c9 f0 seed 1 ease 0.57 sol 29 nodes 29
+L667 c10 f0 cork seed 3 ease 0.07 sol 36 nodes 171
+L668 c11 f1 HARD seed 2 ease 0.00 sol 41 nodes 3319
+L669 c10 f2 cork seed 1 ease 0.13 sol 44 nodes 87
+L670 c11 f0 crust seed 2 ease 0.23 sol 41 nodes 145
+L671 c11 f0 hid seed 4 ease 0.03 sol 39 nodes 50
+L672 c11 f0 hid crust seed 4 ease 0.13 sol 35 nodes 47
+L673 c11 f0 crust seed 1 ease 0.07 sol 39 nodes 120
+L674 c11 f0 hid seed 2 ease 0.15 sol 47 nodes 406
+L675 c12 f0 hid crust HARD seed 2 ease 0.00 sol 47 nodes 97
+L676 c10 f0 seed 1 ease 0.17 sol 32 nodes 32
+L677 c11 f0 hid seed 4 ease 0.07 sol 41 nodes 49
+L678 c12 f0 hid crust HARD seed 1 ease 0.00 sol 44 nodes 73
+L679 c11 f0 crust seed 3 ease 0.13 sol 39 nodes 318
+L680 c12 f0 wet seed 2 ease 0.05 sol 43 nodes 181
+L681 c12 f0 wet glass seed 3 ease 0.15 sol 46 nodes 106
+L682 c12 f0 glass seed 2 ease 0.10 sol 49 nodes 5718
+L683 c12 f0 wet seed 4 ease 0.03 sol 43 nodes 94
+L684 c12 f0 wet glass seed 1 ease 0.00 sol 41 nodes 144
+L685 c12 f0 glass HARD seed 2 ease 0.00 sol 49 nodes 841
+L686 c11 f0 seed 1 ease 0.20 sol 40 nodes 59
+L687 c12 f0 wet glass seed 2 ease 0.15 sol 47 nodes 69
+L688 c12 f0 glass HARD seed 1 ease 0.00 sol 47 nodes 2810
+L689 c12 f0 wet seed 1 ease 0.05 sol 40 nodes 52
+L690 c10 f0 cork crust seed 4 ease 0.10 sol 32 nodes 51
+L691 c10 f0 cork seed 2 ease 0.03 sol 36 nodes 41
+L692 c10 f0 crust seed 5 ease 0.13 sol 36 nodes 62
+L693 c10 f0 cork crust seed 4 ease 0.10 sol 31 nodes 36
+L694 c10 f0 cork seed 3 ease 0.15 sol 36 nodes 142
+L695 c11 f0 crust HARD seed 1 ease 0.00 sol 39 nodes 158
+L696 c9 f0 seed 3 ease 0.42 sol 28 nodes 45
+L697 c10 f0 cork seed 3 ease 0.10 sol 38 nodes 1030
+L698 c11 f0 crust HARD seed 5 ease 0.00 sol 36 nodes 47
+L699 c10 f0 cork crust seed 1 ease 0.05 sol 38 nodes 57
+L700 c10 f0 GRAND TEACH seed 5 ease 0.53 sol 40 nodes 42
+L701 c11 f0 glass seed 3 ease 0.10 sol 40 nodes 55
+L702 c11 f1 glass seed 1 ease 0.10 sol 72 nodes 5803
+L703 c11 f1 seed 4 ease 0.13 sol 43 nodes 93
+L704 c11 f0 glass seed 5 ease 0.23 sol 40 nodes 66
+L705 c12 f2 glass HARD seed 1 ease 0.00 sol 47 nodes 754
+L706 c10 f0 seed 5 ease 0.40 sol 34 nodes 34
+L707 c11 f0 glass seed 3 ease 0.28 sol 43 nodes 176
+L708 c12 f1 glass HARD seed 1 ease 0.00 sol 72 nodes 2476
+L709 c11 f2 seed 3 ease 0.20 sol 41 nodes 70
+L710 c12 f0 cork seed 4 ease 0.07 sol 41 nodes 92
+L711 c12 f0 wet cork seed 2 ease 0.07 sol 42 nodes 48
+L712 c12 f0 wet seed 5 ease 0.07 sol 41 nodes 49
+L713 c12 f0 cork seed 7 ease 0.10 sol 45 nodes 93
+L714 c12 f0 wet cork seed 5 ease 0.03 sol 43 nodes 114
+L715 c12 f0 wet HARD seed 1 ease 0.00 sol 45 nodes 235
+L716 c11 f0 seed 1 ease 0.13 sol 36 nodes 167
+L717 c12 f0 wet cork seed 4 ease 0.10 sol 38 nodes 39
+L718 c12 f0 wet HARD seed 1 ease 0.00 sol 44 nodes 169
+L719 c12 f0 cork seed 1 ease 0.10 sol 37 nodes 56
+L720 c10 f0 hid glass seed 2 ease 0.15 sol 31 nodes 60
+L721 c10 f0 hid seed 4 ease 0.17 sol 41 nodes 46
+L722 c10 f0 glass seed 3 ease 0.17 sol 33 nodes 179
+L723 c10 f0 hid glass seed 2 ease 0.25 sol 35 nodes 324
+L724 c10 f0 hid seed 3 ease 0.13 sol 30 nodes 30
+L725 c11 f0 glass HARD seed 1 ease 0.00 sol 48 nodes 56
+L726 c9 f0 seed 5 ease 0.17 sol 29 nodes 30
+L727 c10 f0 hid seed 5 ease 0.15 sol 36 nodes 40
+L728 c11 f0 glass HARD seed 2 ease 0.03 sol 95 nodes 1012
+L729 c10 f0 hid glass seed 5 ease 0.17 sol 37 nodes 66
+L730 c11 f0 size1 seed 2 ease 0.07 sol 41 nodes 179
+L731 c11 f0 mix seed 2 ease 0.20 sol 44 nodes 64
+L732 c11 f0 size1 mix seed 4 ease 0.17 sol 57 nodes 283
+L733 c11 f0 size2 seed 3 ease 0.07 sol 40 nodes 58
+L734 c11 f0 mix seed 3 ease 0.20 sol 45 nodes 52
+L735 c12 f0 size2 mix HARD seed 2 ease 0.00 sol 51 nodes 215
+L736 c10 f0 seed 4 ease 0.50 sol 33 nodes 34
+L737 c11 f0 mix seed 1 ease 0.17 sol 44 nodes 60
+L738 c12 f0 size1 mix HARD seed 4 ease 0.00 sol 101 nodes 459
+L739 c11 f0 size2 seed 5 ease 0.13 sol 42 nodes 61
+L740 c12 f0 crust seed 1 ease 0.03 sol 43 nodes 193
+L741 c12 f0 crust mix seed 1 ease 0.17 sol 49 nodes 67
+L742 c12 f0 mix seed 1 ease 0.17 sol 43 nodes 44
+L743 c12 f0 crust seed 1 ease 0.07 sol 39 nodes 40
+L744 c12 f0 crust mix seed 4 ease 0.07 sol 44 nodes 46
+L745 c12 f0 mix HARD seed 6 ease 0.03 sol 72 nodes 178
+L746 c11 f0 seed 1 ease 0.03 sol 44 nodes 83
+L747 c12 f0 crust mix seed 4 ease 0.10 sol 61 nodes 164
+L748 c12 f0 mix HARD seed 7 ease 0.00 sol 41 nodes 124
+L749 c12 f0 crust seed 4 ease 0.07 sol 41 nodes 124
+L750 c10 f0 glass size1 seed 5 ease 0.17 sol 43 nodes 55
+L751 c10 f0 size2 seed 1 ease 0.10 sol 37 nodes 39
+L752 c10 f0 glass seed 4 ease 0.15 sol 36 nodes 394
+L753 c10 f0 glass size2 seed 2 ease 0.15 sol 48 nodes 96
+L754 c10 f0 size1 seed 2 ease 0.10 sol 37 nodes 72
+L755 c11 f0 glass HARD seed 2 ease 0.03 sol 60 nodes 447
+L756 c9 f0 seed 4 ease 0.15 sol 31 nodes 36
+L757 c10 f0 size2 seed 1 ease 0.13 sol 42 nodes 80
+L758 c11 f0 glass HARD seed 6 ease 0.00 sol 59 nodes 7318
+L759 c10 f0 glass size2 seed 1 ease 0.17 sol 40 nodes 150
+L760 c11 f0 mix seed 5 ease 0.17 sol 59 nodes 609
+L761 c11 f0 hid seed 1 ease 0.07 sol 37 nodes 58
+L762 c11 f0 hid mix seed 4 ease 0.15 sol 42 nodes 49
+L763 c11 f0 mix seed 2 ease 0.20 sol 42 nodes 91
+L764 c11 f0 hid seed 2 ease 0.13 sol 49 nodes 472
+L765 c12 f0 hid mix HARD seed 4 ease 0.00 sol 63 nodes 526
+L766 c10 f0 seed 3 ease 0.23 sol 32 nodes 58
+L767 c11 f0 hid seed 5 ease 0.17 sol 37 nodes 38
+L768 c12 f0 hid mix HARD seed 2 ease 0.03 sol 51 nodes 108
+L769 c11 f0 mix seed 1 ease 0.20 sol 46 nodes 58
+L770 c12 f0 cork seed 1 ease 0.00 sol 43 nodes 2825
+L771 c12 f0 cork size2 seed 1 ease 0.00 sol 46 nodes 286
+L772 c12 f0 size1 seed 1 ease 0.03 sol 48 nodes 100
+L773 c12 f0 cork seed 3 ease 0.03 sol 44 nodes 255
+L774 c12 f0 cork size1 seed 5 ease 0.05 sol 43 nodes 91
+L775 c12 f0 size2 HARD seed 3 ease 0.00 sol 51 nodes 76
+L776 c11 f0 seed 1 ease 0.07 sol 43 nodes 142
+L777 c12 f0 cork size2 seed 4 ease 0.07 sol 43 nodes 551
+L778 c12 f0 size1 HARD seed 3 ease 0.00 sol 45 nodes 51
+L779 c12 f0 cork seed 2 ease 0.03 sol 44 nodes 467
+L780 c10 f0 hid wet seed 1 ease 0.15 sol 41 nodes 68
+L781 c10 f0 hid seed 5 ease 0.20 sol 31 nodes 31
+L782 c10 f0 wet seed 4 ease 0.23 sol 39 nodes 55
+L783 c10 f0 hid wet seed 2 ease 0.13 sol 36 nodes 51
+L784 c10 f0 hid seed 1 ease 0.13 sol 38 nodes 53
+L785 c11 f0 wet HARD seed 6 ease 0.00 sol 40 nodes 320
+L786 c9 f0 seed 4 ease 0.20 sol 35 nodes 63
+L787 c10 f0 hid seed 5 ease 0.17 sol 37 nodes 60
+L788 c11 f0 wet HARD seed 3 ease 0.00 sol 37 nodes 175
+L789 c10 f0 hid wet seed 2 ease 0.17 sol 34 nodes 34
+L790 c11 f0 cork seed 5 ease 0.03 sol 38 nodes 90
+L791 c11 f1 seed 1 ease 0.07 sol 40 nodes 61
+L792 c11 f1 cork seed 1 ease 0.10 sol 41 nodes 292
+L793 c11 f0 cork seed 5 ease 0.03 sol 39 nodes 60
+L794 c11 f1 seed 1 ease 0.20 sol 36 nodes 37
+L795 c12 f1 cork HARD seed 1 ease 0.00 sol 46 nodes 253
+L796 c10 f0 seed 4 ease 0.55 sol 34 nodes 64
+L797 c11 f2 seed 1 ease 0.03 sol 42 nodes 128
+L798 c12 f1 cork HARD seed 2 ease 0.00 sol 41 nodes 255
+L799 c11 f0 cork seed 1 ease 0.00 sol 38 nodes 384
+L800 c11 f0 GRAND TEACH seed 2 ease 0.47 sol 43 nodes 131
+L801 c12 f0 hid crust seed 1 ease 0.03 sol 49 nodes 197
+L802 c12 f0 crust seed 5 ease 0.10 sol 54 nodes 226
+L803 c12 f0 hid seed 1 ease 0.05 sol 51 nodes 344
+L804 c12 f0 hid crust seed 1 ease 0.00 sol 48 nodes 153
+L805 c12 f0 crust HARD seed 1 ease 0.00 sol 45 nodes 192
+L806 c11 f0 seed 1 ease 0.07 sol 38 nodes 655
+L807 c12 f0 hid crust seed 5 ease 0.13 sol 45 nodes 69
+L808 c12 f0 crust HARD seed 2 ease 0.00 sol 47 nodes 419
+L809 c12 f0 hid seed 1 ease 0.03 sol 45 nodes 107
+L810 c10 f0 wet glass seed 5 ease 0.15 sol 49 nodes 2773
+L811 c10 f0 glass seed 3 ease 0.15 sol 51 nodes 71
+L812 c10 f0 wet seed 1 ease 0.13 sol 31 nodes 32
+L813 c10 f0 wet glass seed 2 ease 0.17 sol 42 nodes 51
+L814 c10 f0 glass seed 4 ease 0.17 sol 47 nodes 214
+L815 c11 f0 wet HARD seed 1 ease 0.00 sol 42 nodes 127
+L816 c9 f0 seed 4 ease 0.47 sol 30 nodes 30
+L817 c10 f0 glass seed 2 ease 0.20 sol 34 nodes 35
+L818 c11 f0 wet HARD seed 1 ease 0.00 sol 39 nodes 158
+L819 c10 f0 wet glass seed 3 ease 0.20 sol 43 nodes 88
+L820 c11 f0 cork seed 5 ease 0.28 sol 36 nodes 49
+L821 c11 f0 crust seed 2 ease 0.23 sol 44 nodes 50
+L822 c11 f0 cork crust seed 3 ease 0.13 sol 38 nodes 80
+L823 c11 f0 cork seed 1 ease 0.03 sol 36 nodes 48
+L824 c11 f0 crust seed 1 ease 0.07 sol 34 nodes 38
+L825 c12 f0 cork crust HARD seed 4 ease 0.00 sol 44 nodes 169
+L826 c10 f0 seed 1 ease 0.65 sol 34 nodes 35
+L827 c11 f0 crust seed 1 ease 0.03 sol 40 nodes 71
+L828 c12 f0 cork crust HARD seed 1 ease 0.00 sol 42 nodes 65
+L829 c11 f0 cork seed 1 ease 0.10 sol 40 nodes 88
+L830 c12 f0 glass seed 5 ease 0.05 sol 56 nodes 69
+L831 c12 f1 glass seed 2 ease 0.03 sol 45 nodes 167
+L832 c12 f1 seed 2 ease 0.25 sol 44 nodes 61
+L833 c12 f0 glass seed 2 ease 0.03 sol 64 nodes 124
+L834 c12 f1 glass seed 1 ease 0.07 sol 55 nodes 3180
+L835 c12 f1 HARD seed 2 ease 0.00 sol 53 nodes 96
+L836 c11 f0 seed 4 ease 0.33 sol 37 nodes 39
+L837 c12 f2 glass seed 5 ease 0.03 sol 76 nodes 479
+L838 c12 f1 HARD seed 1 ease 0.00 sol 47 nodes 1951
+L839 c12 f0 glass seed 1 ease 0.28 sol 38 nodes 60
+L840 c10 f0 wet cork seed 2 ease 0.13 sol 34 nodes 49
+L841 c10 f0 wet seed 5 ease 0.10 sol 35 nodes 49
+L842 c10 f0 cork seed 1 ease 0.05 sol 34 nodes 295
+L843 c10 f0 wet cork seed 4 ease 0.05 sol 39 nodes 87
+L844 c10 f0 wet seed 5 ease 0.15 sol 34 nodes 57
+L845 c11 f0 cork HARD seed 1 ease 0.00 sol 40 nodes 63
+L846 c9 f0 seed 5 ease 0.35 sol 29 nodes 29
+L847 c10 f0 wet seed 1 ease 0.23 sol 31 nodes 43
+L848 c11 f0 cork HARD seed 2 ease 0.00 sol 46 nodes 843
+L849 c10 f0 wet cork seed 1 ease 0.03 sol 37 nodes 83
+L850 c11 f0 hid seed 3 ease 0.07 sol 42 nodes 45
+L851 c11 f0 glass seed 5 ease 0.17 sol 76 nodes 5201
+L852 c11 f0 hid glass seed 4 ease 0.28 sol 37 nodes 38
+L853 c11 f0 hid seed 2 ease 0.03 sol 40 nodes 62
+L854 c11 f0 glass seed 1 ease 0.10 sol 55 nodes 175
+L855 c12 f0 hid glass HARD seed 2 ease 0.00 sol 64 nodes 210
+L856 c10 f0 seed 1 ease 0.28 sol 37 nodes 51
+L857 c11 f0 glass seed 4 ease 0.25 sol 45 nodes 50
+L858 c12 f0 hid glass HARD seed 2 ease 0.00 sol 54 nodes 485
+L859 c11 f0 hid seed 3 ease 0.10 sol 41 nodes 151
+L860 c12 f0 mix seed 1 ease 0.20 sol 44 nodes 48
+L861 c12 f0 size2 mix seed 3 ease 0.17 sol 53 nodes 60
+L862 c12 f0 size1 seed 4 ease 0.13 sol 47 nodes 99
+L863 c12 f0 mix seed 1 ease 0.17 sol 48 nodes 53
+L864 c12 f0 size1 mix seed 1 ease 0.13 sol 59 nodes 79
+L865 c12 f0 size2 HARD seed 1 ease 0.00 sol 49 nodes 100
+L866 c11 f0 seed 2 ease 0.47 sol 35 nodes 44
+L867 c12 f0 size2 mix seed 5 ease 0.07 sol 62 nodes 216
+L868 c12 f0 size1 HARD seed 1 ease 0.00 sol 48 nodes 168
+L869 c12 f0 mix seed 1 ease 0.20 sol 41 nodes 42
+L870 c10 f0 crust mix seed 3 ease 0.20 sol 38 nodes 73
+L871 c10 f0 mix seed 1 ease 0.23 sol 38 nodes 41
+L872 c10 f0 crust seed 2 ease 0.07 sol 39 nodes 199
+L873 c10 f0 crust mix seed 3 ease 0.15 sol 37 nodes 37
+L874 c10 f0 mix seed 1 ease 0.20 sol 45 nodes 117
+L875 c11 f0 crust HARD seed 5 ease 0.00 sol 40 nodes 115
+L876 c9 f0 seed 2 ease 0.65 sol 33 nodes 35
+L877 c10 f0 mix seed 5 ease 0.17 sol 45 nodes 61
+L878 c11 f0 crust HARD seed 2 ease 0.00 sol 41 nodes 110
+L879 c10 f0 crust mix seed 1 ease 0.17 sol 53 nodes 335
+L880 c11 f0 size1 seed 1 ease 0.03 sol 39 nodes 120
+L881 c11 f0 glass seed 5 ease 0.17 sol 47 nodes 2099
+L882 c11 f0 glass size1 seed 1 ease 0.15 sol 81 nodes 3782
+L883 c11 f0 size2 seed 5 ease 0.03 sol 43 nodes 320
+L884 c11 f0 glass seed 2 ease 0.13 sol 67 nodes 878
+L885 c12 f0 glass size2 HARD seed 2 ease 0.00 sol 69 nodes 2012
+L886 c10 f0 seed 1 ease 0.13 sol 33 nodes 179
+L887 c11 f0 glass seed 3 ease 0.13 sol 49 nodes 175
+L888 c12 f0 glass size1 HARD seed 1 ease 0.00 sol 57 nodes 27899
+L889 c11 f0 size2 seed 3 ease 0.17 sol 43 nodes 116
+L890 c12 f0 hid seed 1 ease 0.03 sol 44 nodes 295
+L891 c12 f0 hid mix seed 3 ease 0.13 sol 49 nodes 55
+L892 c12 f0 mix seed 2 ease 0.23 sol 46 nodes 48
+L893 c12 f0 hid seed 1 ease 0.00 sol 45 nodes 217
+L894 c12 f0 hid mix seed 2 ease 0.10 sol 42 nodes 43
+L895 c12 f0 mix HARD seed 1 ease 0.03 sol 53 nodes 179
+L896 c11 f0 seed 2 ease 0.20 sol 40 nodes 42
+L897 c12 f0 hid mix seed 2 ease 0.20 sol 76 nodes 1234
+L898 c12 f0 mix HARD seed 5 ease 0.00 sol 69 nodes 539
+L899 c12 f0 hid seed 1 ease 0.05 sol 43 nodes 160
+L900 c9 f0 GRAND TEACH seed 3 ease 0.63 sol 37 nodes 44
+L901 c10 f0 size2 seed 4 ease 0.15 sol 37 nodes 71
+L902 c10 f0 cork seed 2 ease 0.20 sol 32 nodes 53
+L903 c10 f0 cork size2 seed 4 ease 0.05 sol 40 nodes 373
+L904 c10 f0 size1 seed 4 ease 0.10 sol 39 nodes 83
+L905 c11 f0 cork HARD seed 1 ease 0.00 sol 40 nodes 90
+L906 c9 f0 seed 1 ease 0.28 sol 37 nodes 44
+L907 c10 f0 size2 seed 5 ease 0.15 sol 51 nodes 190
+L908 c11 f0 cork HARD seed 2 ease 0.00 sol 43 nodes 403
+L909 c10 f0 cork size2 seed 1 ease 0.00 sol 40 nodes 208
+L910 c11 f0 hid seed 1 ease 0.10 sol 38 nodes 41
+L911 c11 f0 wet seed 5 ease 0.17 sol 43 nodes 96
+L912 c11 f0 hid wet seed 1 ease 0.15 sol 37 nodes 404
+L913 c11 f0 hid seed 1 ease 0.10 sol 40 nodes 57
+L914 c11 f0 wet seed 3 ease 0.17 sol 37 nodes 41
+L915 c12 f0 hid wet HARD seed 3 ease 0.00 sol 43 nodes 210
+L916 c10 f0 seed 2 ease 0.15 sol 39 nodes 136
+L917 c11 f0 wet seed 2 ease 0.10 sol 41 nodes 52
+L918 c12 f0 hid wet HARD seed 1 ease 0.00 sol 45 nodes 105
+L919 c11 f0 hid seed 5 ease 0.05 sol 39 nodes 83
+L920 c12 f1 seed 2 ease 0.03 sol 54 nodes 473
+L921 c12 f2 cork seed 2 ease 0.03 sol 37 nodes 65
+L922 c12 f0 cork seed 2 ease 0.03 sol 46 nodes 108
+L923 c12 f1 seed 3 ease 0.03 sol 45 nodes 1507
+L924 c12 f1 cork seed 2 ease 0.00 sol 41 nodes 307
+L925 c12 f0 cork HARD seed 1 ease 0.00 sol 47 nodes 205
+L926 c11 f0 seed 3 ease 0.07 sol 39 nodes 85
+L927 c12 f1 cork seed 5 ease 0.05 sol 41 nodes 345
+L928 c12 f0 cork HARD seed 1 ease 0.00 sol 50 nodes 222
+L929 c12 f2 seed 1 ease 0.00 sol 41 nodes 239
+L930 c10 f0 hid crust seed 3 ease 0.20 sol 33 nodes 34
+L931 c10 f0 crust seed 2 ease 0.15 sol 43 nodes 117
+L932 c10 f0 hid seed 1 ease 0.17 sol 37 nodes 162
+L933 c10 f0 hid crust seed 2 ease 0.23 sol 35 nodes 41
+L934 c10 f0 crust seed 3 ease 0.10 sol 42 nodes 114
+L935 c11 f0 hid HARD seed 2 ease 0.00 sol 36 nodes 36
+L936 c9 f0 seed 2 ease 0.35 sol 34 nodes 158
+L937 c10 f0 crust seed 4 ease 0.25 sol 31 nodes 35
+L938 c11 f0 hid HARD seed 4 ease 0.00 sol 41 nodes 328
+L939 c10 f0 hid crust seed 1 ease 0.17 sol 41 nodes 225
+L940 c11 f0 glass seed 2 ease 0.07 sol 44 nodes 188
+L941 c11 f0 wet seed 2 ease 0.25 sol 37 nodes 59
+L942 c11 f0 wet glass seed 3 ease 0.10 sol 45 nodes 137
+L943 c11 f0 glass seed 3 ease 0.07 sol 49 nodes 3477
+L944 c11 f0 wet seed 3 ease 0.07 sol 39 nodes 128
+L945 c12 f0 wet glass HARD seed 3 ease 0.00 sol 40 nodes 65
+L946 c10 f0 seed 1 ease 0.20 sol 34 nodes 44
+L947 c11 f0 wet seed 3 ease 0.10 sol 40 nodes 217
+L948 c12 f0 wet glass HARD seed 6 ease 0.00 sol 66 nodes 118
+L949 c11 f0 glass seed 3 ease 0.07 sol 41 nodes 62
+L950 c12 f0 crust seed 2 ease 0.05 sol 49 nodes 124
+L951 c12 f0 cork crust seed 6 ease 0.03 sol 46 nodes 250
+L952 c12 f0 cork seed 6 ease 0.03 sol 54 nodes 817
+L953 c12 f0 crust seed 1 ease 0.00 sol 46 nodes 678
+L954 c12 f0 cork crust seed 4 ease 0.10 sol 46 nodes 144
+L955 c12 f0 cork HARD seed 1 ease 0.00 sol 46 nodes 72
+L956 c11 f0 seed 4 ease 0.10 sol 38 nodes 44
+L957 c12 f0 cork crust seed 4 ease 0.05 sol 41 nodes 95
+L958 c12 f0 cork HARD seed 1 ease 0.00 sol 44 nodes 891
+L959 c12 f0 crust seed 3 ease 0.03 sol 47 nodes 144
+L960 c10 f1 glass seed 3 ease 0.15 sol 48 nodes 65
+L961 c10 f2 seed 5 ease 0.10 sol 36 nodes 39
+L962 c10 f0 glass seed 2 ease 0.17 sol 40 nodes 74
+L963 c10 f1 glass seed 2 ease 0.20 sol 53 nodes 152
+L964 c10 f1 seed 4 ease 0.20 sol 33 nodes 34
+L965 c11 f0 glass HARD seed 1 ease 0.00 sol 84 nodes 5316
+L966 c9 f0 seed 2 ease 0.25 sol 31 nodes 36
+L967 c10 f1 seed 5 ease 0.20 sol 40 nodes 43
+L968 c11 f0 glass HARD seed 5 ease 0.00 sol 55 nodes 374
+L969 c10 f2 glass seed 1 ease 0.17 sol 54 nodes 97
+L970 c11 f0 wet seed 3 ease 0.15 sol 40 nodes 60
+L971 c11 f0 cork seed 1 ease 0.03 sol 44 nodes 137
+L972 c11 f0 wet cork seed 2 ease 0.10 sol 38 nodes 182
+L973 c11 f0 wet seed 1 ease 0.05 sol 46 nodes 97
+L974 c11 f0 cork seed 6 ease 0.07 sol 42 nodes 144
+L975 c12 f0 wet cork HARD seed 3 ease 0.00 sol 45 nodes 63
+L976 c10 f0 seed 2 ease 0.15 sol 34 nodes 57
+L977 c11 f0 cork seed 1 ease 0.05 sol 41 nodes 82
+L978 c12 f0 wet cork HARD seed 1 ease 0.00 sol 43 nodes 275
+L979 c11 f0 wet seed 2 ease 0.07 sol 41 nodes 65
+L980 c12 f0 glass seed 1 ease 0.17 sol 44 nodes 326
+L981 c12 f0 hid glass seed 4 ease 0.07 sol 39 nodes 41
+L982 c12 f0 hid seed 1 ease 0.00 sol 47 nodes 188
+L983 c12 f0 glass seed 3 ease 0.03 sol 56 nodes 761
+L984 c12 f0 hid glass seed 4 ease 0.13 sol 64 nodes 293
+L985 c12 f0 hid HARD seed 2 ease 0.00 sol 42 nodes 108
+L986 c11 f0 seed 5 ease 0.15 sol 35 nodes 37
+L987 c12 f0 hid glass seed 3 ease 0.17 sol 49 nodes 69
+L988 c12 f0 hid HARD seed 2 ease 0.00 sol 45 nodes 76
+L989 c12 f0 glass seed 5 ease 0.15 sol 38 nodes 92
+L990 c10 f0 size1 mix seed 1 ease 0.13 sol 44 nodes 88
+L991 c10 f0 size2 seed 1 ease 0.20 sol 38 nodes 62
+L992 c10 f0 mix seed 4 ease 0.15 sol 45 nodes 54
+L993 c10 f0 size2 mix seed 4 ease 0.20 sol 63 nodes 136
+L994 c10 f0 size1 seed 3 ease 0.07 sol 43 nodes 112
+L995 c11 f0 mix HARD seed 1 ease 0.15 sol 48 nodes 69
+L996 c9 f0 seed 2 ease 0.55 sol 34 nodes 41
+L997 c10 f0 size2 seed 4 ease 0.15 sol 36 nodes 47
+L998 c11 f0 mix HARD seed 1 ease 0.00 sol 44 nodes 87
+L999 c10 f0 size2 mix seed 2 ease 0.23 sol 93 nodes 170
+L1000 c10 f0 GRAND TEACH seed 3 ease 0.55 sol 41 nodes 50
