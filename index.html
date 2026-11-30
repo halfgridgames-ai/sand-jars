@@ -360,24 +360,52 @@ const SJ = (() => {
   const CAP = 4;
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-  // what each level number asks for (n is 1-based)
+  // what each level number asks for (n is 1-based). See the design doc: a new twist is taught every 10 levels,
+  // Hard levels end in 5 (and 8 from 51), the level after a Hard one is a breather.
+  const TEACH = { 10: 'hidden', 20: 'funnel', 30: 'wet', 40: 'lock', 60: 'crust', 80: 'glass' };
+  const PAIRS = [['hidden', 'wet'], ['lock', 'funnel'], ['crust', 'hidden'], ['glass', 'wet'], ['lock', 'crust'], ['funnel', 'glass'], ['wet', 'lock'], ['hidden', 'glass']];
   function params(n) {
-    const hard = n >= 20 && n % 10 === 0;
-    let colors = n === 2 ? 2 : n <= 3 ? 3 : n <= 5 ? 4 : n <= 9 ? 5 : n <= 14 ? 6 : n <= 19 ? 7 : n <= 29 ? 8 : n <= 44 ? 9 : n <= 69 ? 10 : n <= 119 ? 11 : 12;
-    if (hard) colors = Math.min(12, colors + 1);
-    const funnels = n < 25 ? 0 : n === 25 ? 1 : n < 60 ? (n % 4 === 1 ? 1 : 0) : (n % 4 === 1 ? 2 : n % 4 === 3 ? 1 : 0);
-    const hidden = n === 47 || (n > 47 && (n % 5 === 2 || n % 5 === 4));
-    // wet sand clumps: the whole top run moves or nothing does (from level 35)
-    const wet = n === 35 || (n > 35 && n % 3 === 0) ? (n >= 90 ? 2 : 1) : 0;
-    return { colors, empties: 2, funnels, hidden, hard, wet };
+    const teach = TEACH[n] || null;
+    const hard = !teach && n >= 15 && (n % 10 === 5 || (n > 50 && n % 10 === 8));
+    let colors = n === 2 ? 2 : n <= 3 ? 3 : n <= 5 ? 4 : n <= 15 ? 5 : n <= 25 ? 6 : n <= 35 ? 7 : n <= 55 ? 8 : n <= 75 ? 9 : n <= 95 ? 10 : n <= 100 ? 11 : 10 + (Math.floor(n / 10) % 3);
+    if (teach) colors -= 1; else if (hard) colors = Math.min(12, colors + 1); else if (n > 15 && n % 10 === 6) colors -= 1;
+    // which twists could show up on this level
+    const on = {
+      hidden: n === 10 || (n > 10 && (n % 5 === 2 || n % 5 === 4)),
+      funnel: n === 20 || (n > 20 && (n % 4 === 1 || (n >= 60 && n % 4 === 3))),
+      wet: n === 30 || (n > 30 && n % 3 === 0),
+      lock: n === 40 || (n > 40 && n % 4 === 2),
+      crust: n === 60 || (n > 60 && n % 5 === 3),
+      glass: n === 80 || (n > 80 && n % 4 === 3),
+    };
+    const unlock = { hidden: 10, funnel: 20, wet: 30, lock: 40, crust: 60, glass: 80 };
+    let keep;
+    if (teach) keep = [teach];
+    else if (n > 100) keep = PAIRS[Math.floor(n / 10) % PAIRS.length].filter(k => on[k]);
+    else keep = Object.keys(on).filter(k => on[k] && n > unlock[k]).sort((a, b) => unlock[b] - unlock[a]).slice(0, n < 90 ? 2 : 3);
+    const has = k => keep.includes(k);
+    return {
+      colors, empties: 2, hard, teach,
+      hidden: has('hidden'),
+      funnels: has('funnel') ? (n >= 60 && n % 4 === 1 ? 2 : 1) : 0,
+      wet: has('wet') ? (n >= 90 ? 2 : 1) : 0,
+      locks: has('lock') ? 1 : 0,
+      crusts: has('crust') ? 1 : 0,
+      crustN: n < 80 ? 3 : 4,
+      glasses: has('glass') ? 1 : 0,
+    };
   }
 
   function topRun(j) { if (!j.length) return 0; const c = j[j.length - 1]; let k = 1; while (k < j.length && j[j.length - 1 - k] === c) k++; return k; }
   function done(j) { return j.length === 0 || (j.length === CAP && topRun(j) === CAP); }
   function solved(st) { return st.jars.every(done); }
   // how many scoops a pour from a to b moves (0 = not allowed)
+  // a corked jar opens once a jar of its ribbon colour is finished; a crusted jar is stuck until its crust cracks
+  function locked(st, i) { const c = st.lock ? st.lock[i] : -1; return c >= 0 && !st.jars.some(j => j.length === CAP && j[0] === c && topRun(j) === CAP); }
+  function blocked(st, i) { return (st.crust && st.crust[i] > 0) || locked(st, i); }
   function amount(st, a, b) {
     if (a === b) return 0; const A = st.jars[a], B = st.jars[b];
+    if (blocked(st, a) || blocked(st, b)) return 0;
     if (!A.length || B.length >= (st.caps ? st.caps[b] : CAP)) return 0;
     if (B.length && B[B.length - 1] !== A[A.length - 1]) return 0;
     const room = (st.caps ? st.caps[b] : CAP) - B.length;
@@ -389,10 +417,20 @@ const SJ = (() => {
     const n = amount(st, a, b); if (!n) return 0;
     const c = st.jars[a][st.jars[a].length - 1];
     for (let i = 0; i < n; i++) { st.jars[a].pop(); st.jars[b].push(c); }
+    tick(st);
     return n;
   }
-  function clone(st) { return { jars: st.jars.map(j => j.slice()), funnel: st.funnel.slice(), caps: st.caps ? st.caps.slice() : null, wet: st.wet || [] }; }
-  function key(st) { return st.jars.map((j, i) => (st.funnel[i] ? 'f' : '') + j.join(',')).sort().join('|'); }
+  // after every pour: crusts crack a little, and hourglass jars flip every `glass` pours
+  function tick(st) {
+    st.mv = (st.mv || 0) + 1;
+    if (st.crust) for (let i = 0; i < st.crust.length; i++) if (st.crust[i] > 0) st.crust[i]--;
+    if (st.glass) for (let i = 0; i < st.glass.length; i++) if (st.glass[i] && st.mv % st.glass[i] === 0) st.jars[i].reverse();
+  }
+  function clone(st) { return { jars: st.jars.map(j => j.slice()), funnel: st.funnel.slice(), caps: st.caps ? st.caps.slice() : null, wet: st.wet || [], lock: st.lock ? st.lock.slice() : null, crust: st.crust ? st.crust.slice() : null, glass: st.glass ? st.glass.slice() : null, mv: st.mv || 0 }; }
+  function key(st) {
+    const gl = st.glass && st.glass.some(Boolean);
+    return st.jars.map((j, i) => (st.funnel[i] ? 'f' : '') + (locked(st, i) ? 'L' + st.lock[i] : '') + (st.crust && st.crust[i] ? 'C' + st.crust[i] : '') + (gl && st.glass[i] ? 'G' : '') + j.join(',')).sort().join('|') + (gl ? '#' + (st.mv % 4) : '');
+  }
   function moves(st, pruneUseless = true) {
     const out = [];
     for (let a = 0; a < st.jars.length; a++) {
@@ -417,23 +455,21 @@ const SJ = (() => {
   // depth-first search with a visited set; returns a list of [from, to] or null
   function solve(start, limit = 200000) {
     const seen = new Set(); let nodes = 0; const path = [];
-    const st = clone(start);
-    function dfs() {
+    function dfs(st) {
       if (solved(st)) return true;
       if (++nodes > limit) return false;
       const k = key(st); if (seen.has(k)) return false; seen.add(k);
       const ms = moves(st).sort((x, y) => score(st, y) - score(st, x));
       for (const m of ms) {
-        const [a, b, n] = m; const c = st.jars[a][st.jars[a].length - 1];
-        for (let i = 0; i < n; i++) { st.jars[a].pop(); st.jars[b].push(c); }
-        path.push([a, b]);
-        if (dfs()) return true;
-        path.pop(); for (let i = 0; i < n; i++) { st.jars[b].pop(); st.jars[a].push(c); }
+        const nx = clone(st); apply(nx, m[0], m[1]);
+        path.push([m[0], m[1]]);
+        if (dfs(nx)) return true;
+        path.pop();
         if (nodes > limit) return false;
       }
       return false;
     }
-    const ok = dfs();
+    const ok = dfs(clone(start));
     return ok ? { moves: path.slice(), nodes } : null;
   }
   // a rough difficulty: share of semi-random players (who like matching colours) that finish
@@ -467,7 +503,13 @@ const SJ = (() => {
       const fill = jars.map((j, i) => i).filter(i => jars[i].length);
       for (let f = 0; f < p.funnels; f++) funnel[fill[Math.floor(r() * fill.length)]] = true;
       const wet = []; while (wet.length < p.wet) { const c = Math.floor(r() * p.colors); if (!wet.includes(c)) wet.push(c); }
-      const st = { jars, funnel, caps: null, hidden: p.hidden, hard: p.hard, n, wet };
+      // corks, crusts and hourglasses go on different filled jars that are not narrow-necked
+      const free = fill.filter(i => !funnel[i]); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
+      const lock = jars.map(() => -1), crust = jars.map(() => 0), glass = jars.map(() => 0);
+      for (let k = 0; k < p.locks && free.length; k++) { const i = free.pop(); const opts = []; for (let c = 0; c < p.colors; c++) if (!jars[i].includes(c)) opts.push(c); lock[i] = opts[Math.floor(r() * opts.length)]; }
+      for (let k = 0; k < p.crusts && free.length; k++) crust[free.pop()] = p.crustN;
+      for (let k = 0; k < p.glasses && free.length; k++) glass[free.pop()] = 4;
+      const st = { jars, funnel, caps: null, hidden: p.hidden, hard: p.hard, teach: p.teach, n, wet, lock, crust, glass, mv: 0 };
       return st;
     }
     return null;
@@ -478,8 +520,8 @@ const SJ = (() => {
     if (n === 1) return clone2(FIRST);
     return make(n, seed);
   }
-  function clone2(st) { return Object.assign({}, st, { jars: st.jars.map(j => j.slice()), funnel: st.funnel.slice(), wet: (st.wet || []).slice() }); }
-  return { CAP, rng, params, topRun, done, solved, amount, apply, clone, key, moves, solve, ease, make, level };
+  function clone2(st) { return Object.assign({}, st, clone(st)); }
+  return { CAP, rng, params, topRun, done, solved, amount, apply, tick, locked, blocked, clone, key, moves, solve, ease, make, level };
 })();
 
 
@@ -488,7 +530,7 @@ const SJ = (() => {
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
-const SEEDS = [0,1,1,1,2,5,4,1,5,2,3,2,1,2,1,4,3,2,1,4,3,4,1,4,1,4,3,2,4,4,5,3,4,5,2,2,1,5,3,4,1,3,5,3,1,3,4,2,5,5,5,5,1,2,1,3,2,2,1,1,1,5,4,2,4,2,5,1,2,1,1,2,4,2,2,2,1,4,2,1,1,5,4,5,5,5,3,1,4,1,1,4,3,1,5,1,1,5,2,1,2,5,1,3,1,4,2,2,3,4,4,3,1,4,5,2,3,3,2,1,4,5,3,1,2,1,2,2,1,1,1,3,2,1,5,1,1,4,1,2,5,4,4,3,4,1,5,5,4,1,1,5,1,3,1,1,3,1,4,2,5,1,3,2,1,2,3,1,4,2,3,5,3,3,2,3,5,4,1,2,2,1,1,1,1,3,1,5,4,1,2,2,3,1,4,4,1,1,1,2];
+const SEEDS = [0,1,1,1,2,5,4,1,5,1,3,4,3,5,8,3,5,5,5,1,2,5,1,5,1,3,5,4,1,2,3,3,4,5,6,4,3,5,5,2,1,4,4,1,4,1,2,5,4,5,3,3,2,4,4,5,1,1,1,4,2,1,4,3,1,4,2,3,2,3,5,3,3,4,8,2,5,1,3,4,4,4,1,5,2,1,4,2,2,3,4,1,3,5,7,3,1,2,1,4,2,5,1,3,1,1,2,1,3,5,1,3,1,2,1,2,2,1,4,1,1,1,3,1,6,3,2,2,2,1,1,1,5,4,1,2,3,2,2,3,5,1,5,3,1,1,2,1,5,2,1,1,5,2,5,2,2,2,4,3,5,4,1,5,1,1,4,2,1,1,3,5,3,2,1,4,1,1,1,2,5,4,5,4,1,4,3,7,3,4,2,4,4,3,1,2,3,1,5,5,2,1,5,2,2,5,1,1,1,2,4,5,4,1,2,2,1,3,5,3,1,1,3,1,1,1,2,1,5,4,1,5,2,3,2,1,2,1,2,2,5,1,4,3,1,3,3,4,5,3,1,5,2,5,1,1,4,1,2,5,1,3,1,2,4,4,4,1,2,1,5,2,5,1,2,4,4,1,3,3,4,1,5,4,1,5,4,1,1,1,3,4,3,5,2,1,3,1,5,1];
 const CAP = SJ.CAP, COLS = 64, RPU = 24, ROWS = CAP * RPU + 18, PER_UNIT = COLS * RPU;
 // jar drawing works in units where the inside is 24 wide; a sand grain is SC of a unit
 const SC = 24 / COLS, CU = 24, RU = ROWS * SC;
@@ -686,6 +728,8 @@ const sfx = {
     s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.3);
   },
   // finishing jars on back-to-back pours climbs a pentatonic scale
+  crack() { if (!audio()) return; play('drop', 0.7, 0.55); const t = AC.currentTime; tone(240, t, 0.09, 'triangle', 0.14, 120); tone(130, t + 0.05, 0.14, 'sine', 0.16, 70); },
+  flip() { if (!audio()) return; play('pick', 0.5, 0.7); play('pour', 0.25, 1.3, 0.15, 0.35); },
   tick() { if (!audio()) return; if (!play('spark', 0.22, 1.5 * vary(0.05))) pluck(1568, AC.currentTime, 0.06); },
   combo(k) { if (!audio()) return; const f = [523, 587, 659, 784, 880, 1046, 1175, 1318][Math.min(7, k)]; pluck(f, AC.currentTime + 0.05, 0.13); },
   cork(k = 0) { if (!audio()) return; if (play('cork', 0.9, vary(0.05))) { play('spark', 0.28, 1 + k * 0.06, 0.05); return; } const t = AC.currentTime; tone(900, t, 0.06, 'sine', 0.25, 260); pluck(1046, t + 0.06, 0.12); },
@@ -885,8 +929,9 @@ function startLevel(n, daily = false) {
   const st = levelState(n, daily);
   const rot = daily ? dailySeed() % 12 : (n * 5) % 12; st.jars = st.jars.map(j => j.map(c => ORDER[(c + rot) % 12]));
   G = { wet: (st.wet || []).map(c => ORDER[(c + rot) % 12]) };
-  const jars = st.jars.map((units, i) => ({ units, funnel: st.funnel[i], cap: CAP, sand: newJarSand(units), hide: st.hidden && units.length === CAP ? CAP - 1 : 0, lift: 0, busy: 0, cork: units.length === CAP && SJ.topRun(units) === CAP ? 1 : 0, shake: 0, x: 0, y: 0, pose: null, glow: 0 }));
-  G = { wet: G.wet, n, daily, hard: st.hard, jars, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], fly: [], won: false, hint: null, t0: performance.now(), moves: 0 };
+  const lk = i => st.lock && st.lock[i] >= 0 ? ORDER[(st.lock[i] + rot) % 12] : -1;
+  const jars = st.jars.map((units, i) => ({ units, funnel: st.funnel[i], cap: CAP, lock: lk(i), opened: false, crust: st.crust ? st.crust[i] : 0, crustN: st.crust ? st.crust[i] : 0, glass: st.glass ? st.glass[i] : 0, sand: newJarSand(units), hide: st.hidden && units.length === CAP && !(st.glass && st.glass[i]) ? CAP - 1 : 0, lift: 0, busy: 0, cork: units.length === CAP && SJ.topRun(units) === CAP ? 1 : 0, shake: 0, x: 0, y: 0, pose: null, glow: 0 }));
+  G = { wet: G.wet, n, daily, hard: st.hard, jars, mv: 0, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], fly: [], won: false, hint: null, t0: performance.now(), moves: 0 };
   $('#top').hidden = false; $('#tools').hidden = false;
   $('#lvl').innerHTML = daily ? 'Daily jar' : `Level ${n}${st.hard ? '<span class="hardTag">HARD</span>' : ''}`;
   layout(); updateHud(); drawMini();
@@ -941,8 +986,11 @@ function jarAt(px, py) {
   G.jars.forEach((J, i) => { const hw = (CU / 2 + 4) * g, top = J.y - (RU + 7) * g, bot = J.y + 4 * g; if (px > J.x - hw && px < J.x + hw && py > top - 10 && py < bot + 10) { const d = Math.abs(px - J.x); if (d < bd) { bd = d; best = i; } } });
   return best;
 }
-function canPick(i) { const J = G.jars[i]; return J.units.length && !J.busy && !(J.units.length === J.cap && SJ.topRun(J.units) === J.cap); }
-function stateOf() { return { jars: G.jars.map(J => J.units), funnel: G.jars.map(J => J.funnel), caps: G.jars.map(J => J.cap), wet: G.wet }; }
+function canPick(i) { const J = G.jars[i]; return J.units.length && !J.busy && !whyBlocked(i) && !(J.units.length === J.cap && SJ.topRun(J.units) === J.cap); }
+function refuse(i) { const J = G.jars[i]; J.shake = 1; const w = whyBlocked(i); if (w) { toast(w, 2200); sfx.nope(); } else if (J.units.length) sfx.nope(); }
+function stateOf() { return { jars: G.jars.map(J => J.units), funnel: G.jars.map(J => J.funnel), caps: G.jars.map(J => J.cap), wet: G.wet, lock: G.jars.map(J => J.lock >= 0 ? J.lock : -1), crust: G.jars.map(J => J.crust || 0), glass: G.jars.map(J => J.glass || 0), mv: G.mv || 0 }; }
+// why a jar can't be used right now, or ''
+function whyBlocked(i) { const J = G.jars[i], st = stateOf(); if (J.crust > 0) return `The crust cracks after ${J.crust} more pour${J.crust > 1 ? 's' : ''}.`; if (SJ.locked(st, i)) return `Finish a ${NAMES[J.lock]} jar to open this one.`; return ''; }
 cv.addEventListener('pointerdown', e => {
   if (!G || G.won) return; audio();
   const i = jarAt(e.clientX, e.clientY);
@@ -950,25 +998,27 @@ cv.addEventListener('pointerdown', e => {
   if (i < 0) { if (G.sel >= 0) { G.jars[G.sel].lift = 0; G.sel = -1; sfx.drop(); } return; }
   if (G.sel < 0) {
     if (canPick(i)) { G.sel = i; sfx.pick(); if (G.tut === 0 || G.tut === 2) tutorial(G.tut + 1); }
-    else { G.jars[i].shake = 1; if (G.jars[i].units.length) sfx.nope(); }
+    else refuse(i);
     return;
   }
   if (i === G.sel) { G.sel = -1; sfx.drop(); return; }
   const n = SJ.amount(stateOf(), G.sel, i);
   if (n && !G.jars[i].busy) { pour(G.sel, i); G.sel = -1; return; }
   if (canPick(i)) { G.sel = i; sfx.pick(); return; }
-  G.jars[i].shake = 1; sfx.nope();
+  refuse(i);
 });
 
 /* ---------- pouring ---------- */
 function pour(a, b, record = true) {
   const A = G.jars[a], B = G.jars[b];
   if (record) {
-    G.hist.push({ a, b, units: G.jars.map(J => J.units.slice()), hide: G.jars.map(J => J.hide), sa: A.sand.cols.map(c => c.slice()), sb: B.sand.cols.map(c => c.slice()) });
+    G.hist.push({ a, b, units: G.jars.map(J => J.units.slice()), hide: G.jars.map(J => J.hide), sa: A.sand.cols.map(c => c.slice()), sb: B.sand.cols.map(c => c.slice()), crust: G.jars.map(J => J.crust || 0), mv: G.mv || 0 });
     if (G.hist.length > 60) G.hist.shift();
   }
   const st = stateOf(), from = A.units.length, to = B.units.length;
-  const n = SJ.apply(st, a, b), c = B.units[B.units.length - 1];
+  const c = A.units[A.units.length - 1], n = SJ.apply(st, a, b);
+  G.mv = st.mv;
+  G.jars.forEach((J, i) => { if (J.crust > 0 && !st.crust[i]) J.crumblePending = true; J.crust = st.crust[i]; if (J.glass && st.mv % J.glass === 0) J.flipPending = true; });
   const hb = A.hide; A.hide = Math.min(A.hide, Math.max(0, A.units.length - 1)); if (hb !== A.hide) A.sand.dirty = true;
   G.moves++; G.hint = null;
   if (G.tut === 1 || G.tut === 3) tutorial(G.tut + 1);
@@ -1041,6 +1091,12 @@ function stepPours(dt) {
 }
 function afterPour(P) {
   const B = G.jars[P.b];
+  // twists react once the sand has settled: crusts break, hourglasses flip, corks pop
+  if (!G.pours.length) G.jars.forEach(J => {
+    if (J.crumblePending) { J.crumblePending = false; J.crumble = 1; sfx.crack(); hapt.thunk(); }
+    if (J.flipPending && !J.busy) { J.flipPending = false; J.flip = 0.001; J.busy++; sfx.flip(); }
+  });
+  { const st = stateOf(); G.jars.forEach((J, i) => { if (J.lock >= 0 && !J.opened && !SJ.locked(st, i)) { J.opened = true; J.unlockT = 1; setTimeout(() => { if (G) { sfx.cork(2); sparkle(J); } }, 200); } }); }
   if (B.units.length === B.cap && SJ.topRun(B.units) === B.cap && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); hapt.thunk(); G.combo = (G.lastCork === G.moves - 1 ? (G.combo || 0) + 1 : 0); G.lastCork = G.moves; if (G.combo) sfx.combo(G.combo); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; B.sweep = 1; B.jump = 1; sparkle(B); flyPinch(B, B.units[0]); } }, 260); }
   if (!G.pours.length && SJ.solved(stateOf()) && !G.won) { G.won = true; const g0 = G; setTimeout(() => { if (G === g0) { G.hopT = 0; confetti(); } }, 300); setTimeout(() => { if (G === g0) win(); }, 1000); return; }
   if (!G.pours.length && !G.won && SJ.moves(stateOf(), false).length === 0) setTimeout(() => { if (G && !G.won && !G.pours.length) $('#stuck').hidden = false; }, 500);
@@ -1120,14 +1176,17 @@ function drawJar(J, i, x, y, ang, t) {
   ctx.fillStyle = hl; rr(ctx, -hw + 1.6 * g, (J.funnel ? 8 : 5) * g, 1.5 * g, (RU - 8) * g, g); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(ctx, -hw + 3.8 * g, (J.funnel ? 9 : 6) * g, 0.6 * g, (RU * 0.45) * g, g); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(ctx, hw - 3 * g, (J.funnel ? 10 : 8) * g, 0.9 * g, (RU - 24) * g, g); ctx.fill();
-  // thick rim lip with its own highlight
+  // thick rim lip with its own highlight (hourglass jars are closed glass held in a wooden frame)
   const nw = J.funnel ? 4.5 * g : CU / 2 * g + 0.2 * g;
+  if (J.glass) { drawFrame(g, hw, bot); ctx.restore(); return; }
+  if (J.crust > 0 || J.crumble > 0) drawCrust(J, g, hw);
   ctx.fillStyle = sk.rim; rr(ctx, -nw - 1 * g, -1.5 * g, nw * 2 + 2 * g, 2.4 * g, 1.2 * g); ctx.fill();
   ctx.fillStyle = 'rgba(60,30,70,.25)'; rr(ctx, -nw - 1 * g, 0.2 * g, nw * 2 + 2 * g, 0.7 * g, 0.6 * g); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.9)'; rr(ctx, -nw - 0.2 * g, -1.2 * g, nw * 1.1, 0.6 * g, 0.3 * g); ctx.fill();
   if (J.funnel) { ctx.fillStyle = 'rgba(255,244,226,.95)'; ctx.font = `900 ${Math.round(3.6 * g)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('1', 0, 6.4 * g); }
   // lid drops in with a bounce
   if (J.cork) { const k = Math.min(1, J.cork), drop = (1 - backOut(k)) * -22 * g; drawLid(sk.lid, nw, g, drop, J); }
+  if (J.lock >= 0 && (!J.opened || J.unlockT > 0)) drawSeal(J, g, nw, hw);
   ctx.restore();
   // a ring of light when a jar is finished
   if (J.glow > 0) { const k = 1 - J.glow; ctx.save(); ctx.translate(x, y + bot / 2); ctx.globalAlpha = J.glow * 0.8; ctx.strokeStyle = '#fff2c4'; ctx.lineWidth = 3 + J.glow * 4; ctx.shadowColor = '#ffd98a'; ctx.shadowBlur = 18; ctx.beginPath(); ctx.ellipse(0, 0, hw * (1 + k * 0.9), bot * 0.62 * (1 + k * 0.5), 0, 0, 7); ctx.stroke(); ctx.restore(); }
@@ -1138,6 +1197,66 @@ function drawJar(J, i, x, y, ang, t) {
     ctx.fillStyle = '#3a2656'; ctx.font = `900 ${Math.round(5.6 * g)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.hint[0] === i ? '1' : '2', 0, by + 0.3 * g);
     ctx.restore();
   }
+}
+// a corked jar: a wax seal over the mouth and a ribbon round the neck, both in the colour that opens it
+function drawSeal(J, g, nw, hw) {
+  const k = J.opened ? J.unlockT : 1, c = BASE[J.lock], cl = PAL[J.lock], dk = `rgb(${cl[0][0]},${cl[0][1]},${cl[0][2]})`, bot = (RU + 6) * g;
+  ctx.save(); ctx.globalAlpha = k;
+  // a dusky veil while it is shut
+  ctx.save(); jarShape(ctx, g, J.funnel); ctx.clip(); ctx.fillStyle = 'rgba(40,18,52,.28)'; ctx.fillRect(-hw - g, 0, hw * 2 + 2 * g, bot + g); ctx.restore();
+  // ribbon round the middle, sliding down as it comes loose
+  const ry = bot * 0.34 + (1 - k) * 10 * g, rh = 3.4 * g;
+  ctx.fillStyle = dk; ctx.fillRect(-hw - 0.4 * g, ry + 0.5 * g, hw * 2 + 0.8 * g, rh);
+  ctx.fillStyle = c; ctx.fillRect(-hw - 0.4 * g, ry, hw * 2 + 0.8 * g, rh);
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(-hw - 0.4 * g, ry + 0.5 * g, hw * 2 + 0.8 * g, 0.7 * g);
+  // bow
+  ctx.fillStyle = c; ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1, 0.5 * g);
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, ry + rh / 2); ctx.quadraticCurveTo(sd * 6 * g, ry - 3.5 * g, sd * 6.5 * g, ry + rh / 2); ctx.quadraticCurveTo(sd * 6 * g, ry + rh + 3.5 * g, 0, ry + rh / 2); ctx.fill(); ctx.stroke(); }
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 0.8 * g, ry + rh / 2); ctx.lineTo(sd * 3.6 * g, ry + rh + 5.5 * g); ctx.lineTo(sd * 1.8 * g, ry + rh + 5 * g); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = dk; ctx.beginPath(); ctx.arc(0, ry + rh / 2, 1.5 * g, 0, 7); ctx.fill();
+  // the wax seal pops up and spins away when it opens
+  ctx.translate(0, (1 - k) * -30 * g); ctx.rotate((1 - k) * 1.2);
+  ctx.fillStyle = dk; ctx.beginPath(); ctx.ellipse(0, -1.4 * g, nw + 2 * g, 3.6 * g, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, -2 * g, nw + 1.6 * g, 3.2 * g, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = dk; ctx.beginPath(); ctx.arc(0, -2 * g, 2.6 * g, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, 0.45 * g); ctx.beginPath(); ctx.arc(0, -2 * g, 1.6 * g, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-nw * 0.45, -3.4 * g, nw * 0.35, 0.7 * g, -0.15, 0, 7); ctx.fill();
+  ctx.restore();
+}
+// sandstone crust: a rough stone cap inside the top of the jar that cracks with each pour, with a count badge
+function drawCrust(J, g, hw) {
+  const y0 = 1.8 * g, h = 11 * g, k = J.crust > 0 ? 1 : J.crumble, N = Math.max(1, J.crustN || 3), cracks = N - Math.max(0, J.crust);
+  ctx.save(); jarShape(ctx, g, J.funnel); ctx.clip();
+  if (J.crust > 0) {
+    const gr = ctx.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, '#d9b48a'); gr.addColorStop(0.6, '#b98a5e'); gr.addColorStop(1, '#8d6342');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(-hw, y0); for (let x = -hw; x <= hw; x += g) ctx.lineTo(x, y0 + h + Math.sin(x * 1.7 / g) * 0.8 * g); ctx.lineTo(hw, y0); ctx.fill();
+    ctx.fillStyle = 'rgba(255,235,200,.35)'; ctx.fillRect(-hw, y0, hw * 2, 0.8 * g);
+    ctx.fillStyle = 'rgba(90,55,30,.35)'; for (let q = 0; q < 46; q++) { const r1 = hsh(q, 7), x = -hw + (r1 % 1000) / 1000 * hw * 2, y = y0 + ((r1 >>> 10) % 1000) / 1000 * h * 0.9; ctx.fillRect(x, y, 0.5 * g, 0.5 * g); }
+    ctx.strokeStyle = 'rgba(70,40,20,.75)'; ctx.lineWidth = Math.max(1, 0.35 * g);
+    for (let q = 0; q < cracks; q++) { const sx = (q % 2 ? 0.3 : -0.35) * hw + q * 1.3 * g; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx + 1.4 * g, y0 + h * 0.35); ctx.lineTo(sx - 0.6 * g, y0 + h * 0.65); ctx.lineTo(sx + 0.8 * g, y0 + h); ctx.stroke(); }
+  } else { // breaking: chunks drop away and fade
+    ctx.globalAlpha = k; ctx.fillStyle = '#b98a5e';
+    for (let q = 0; q < 8; q++) { const t2 = 1 - k, x = -hw + (q + 0.5) * hw / 4 + (q % 2 ? 1 : -1) * t2 * 6 * g, y = y0 + h / 2 + t2 * t2 * 40 * g; ctx.save(); ctx.translate(x, y); ctx.rotate(t2 * (q % 2 ? 2 : -2)); rr(ctx, -1.6 * g, -1.4 * g, 3.2 * g, 2.8 * g, 0.6 * g); ctx.fill(); ctx.restore(); }
+  }
+  ctx.restore();
+  if (J.crust > 0) { // count badge
+    ctx.fillStyle = '#fff3e0'; ctx.beginPath(); ctx.arc(0, y0 + h / 2, 4.2 * g, 0, 7); ctx.fill(); ctx.strokeStyle = '#8d6342'; ctx.lineWidth = Math.max(1, 0.5 * g); ctx.stroke();
+    ctx.fillStyle = '#5a3a22'; ctx.font = `900 ${Math.round(5.6 * g)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(J.crust), 0, y0 + h / 2 + 0.3 * g);
+  }
+}
+// hourglass jar: wooden plates top and bottom, two posts, and dots counting pours to the next flip
+function drawFrame(g, hw, bot) {
+  const pw = hw + 3.2 * g, wood = ctx.createLinearGradient(0, -4 * g, 0, 0); wood.addColorStop(0, '#d79a64'); wood.addColorStop(1, '#8a5236');
+  ctx.fillStyle = '#6e4129'; for (const sd of [-1, 1]) { rr(ctx, sd > 0 ? pw - 2.4 * g : -pw + 0.4 * g, -2 * g, 2 * g, bot + 4 * g, g); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,220,170,.35)'; for (const sd of [-1, 1]) ctx.fillRect(sd > 0 ? pw - 2 * g : -pw + 0.8 * g, -g, 0.5 * g, bot + 2 * g);
+  ctx.fillStyle = wood; rr(ctx, -pw, -4.4 * g, pw * 2, 4.4 * g, 1.6 * g); ctx.fill(); rr(ctx, -pw, bot - 0.4 * g, pw * 2, 4.4 * g, 1.6 * g); ctx.fill();
+  ctx.fillStyle = 'rgba(255,230,190,.5)'; ctx.fillRect(-pw + 1.2 * g, -4 * g, pw * 2 - 2.4 * g, 0.7 * g); ctx.fillRect(-pw + 1.2 * g, bot, pw * 2 - 2.4 * g, 0.7 * g);
+  ctx.fillStyle = 'rgba(60,30,20,.35)'; ctx.fillRect(-pw + 1.2 * g, -1 * g, pw * 2 - 2.4 * g, 0.6 * g);
+}
+function drawTwistsOver(J, i, t) {
+  if (!J.glass || J.pose) return;
+  const g = G.g, done = (G.mv || 0) % J.glass, y = J.y - (RU + 6) * g - J.lift * 8 * g - 9 * g;
+  for (let q = 0; q < J.glass; q++) { const x = J.x + (q - (J.glass - 1) / 2) * 4.6 * g; ctx.beginPath(); ctx.arc(x, y, 1.7 * g, 0, 7); ctx.fillStyle = q < done ? '#ffd36b' : 'rgba(255,244,226,.35)'; ctx.fill(); ctx.lineWidth = Math.max(1, 0.35 * g); ctx.strokeStyle = 'rgba(60,30,40,.5)'; ctx.stroke(); }
 }
 function drawLid(kind, nw, g, dy, J) {
   const w = nw * 2 + 2 * g, x = -w / 2, y = -4.2 * g + dy;
@@ -1179,13 +1298,19 @@ function frame(t) {
       if (J.sq > 0) J.sq = Math.max(0, J.sq - dt * 2.4);
       if (J.glow > 0) J.glow = Math.max(0, J.glow - dt * 1.6);
       if (J.sweep > 0) J.sweep = Math.max(0, J.sweep - dt * 1.7);
+      if (J.unlockT > 0) J.unlockT = Math.max(0, J.unlockT - dt * 1.4);
+      if (J.crumble > 0) J.crumble = Math.max(0, J.crumble - dt * 1.3);
+      if (J.flip > 0) { J.flip += dt * 1.7; if (J.flip >= 1) { J.flip = 0; J.busy--; J.hide = 0; J.sand = newJarSand(J.units); J.sq = 0.9; sfx.land(); hapt.tick(); const st = stateOf(); if (!G.pours.length && !G.won && SJ.solved(st)) afterPour({ b: G.jars.indexOf(J) }); } }
       if (J.jump > 0) J.jump = Math.max(0, J.jump - dt * 2.8);
       const hop = G.hopT !== undefined ? Math.max(0, Math.sin(Math.min(Math.PI, Math.max(0, G.hopT - i * 0.07) * 9))) * 9 * g : 0;
       if (!J.pose) {
         ctx.fillStyle = `rgba(30,10,25,${0.28 - Math.min(0.18, J.lift * 0.1)})`; ctx.beginPath(); ctx.ellipse(J.x, J.y - 0.1 * g, (CU / 2 + 1) * g * (1 - J.lift * 0.08), 1.5 * g, 0, 0, 7); ctx.fill();
         const wob = J.lift > 0.3 ? Math.sin(t / 260 + i) * 0.025 * J.lift : 0;
         const jmp = J.jump > 0 ? Math.sin((1 - J.jump) * Math.PI) * 7 * g : 0;
+        if (J.flip > 0) { const e = ease(Math.min(1, J.flip)), cy = J.y - (RU + 6) * g / 2 - Math.sin(e * Math.PI) * 10 * g; ctx.save(); ctx.translate(J.x, cy); ctx.rotate(e * Math.PI); ctx.translate(-J.x, -cy); }
         drawJar(J, i, J.x + Math.sin(J.shake * 30) * J.shake * 4, J.y - (RU + 6) * g - J.lift * 8 * g - hop - jmp, wob + (J.jump > 0 ? Math.sin((1 - J.jump) * Math.PI * 2) * 0.05 : 0), t);
+        if (J.flip > 0) ctx.restore();
+        drawTwistsOver(J, i, t);
       }
     });
     G.jars.forEach((J, i) => { if (J.pose) drawJar(J, i, J.pose.x, J.pose.y, J.pose.ang, t); });
@@ -1227,8 +1352,11 @@ function placeHand() { const J = G.jars[TUT[G.tut][0]], h = $('#hand'); h.style.
 const TIPS = {
   funnel: ['Narrow neck', 'Jars with a narrow neck pour one scoop at a time. Use them to split a stack.'],
   hidden: ['Covered scoops', 'Some scoops are covered. Their colour shows when they reach the top.'],
-  hard: ['Hard level', 'Every tenth level is a hard one. Finish it for double coins.'],
+  hard: ['Hard level', 'Hard levels are marked at the top. Finish one for double coins.'],
   wet: ['Wet sand', 'Dark, shiny sand is wet. It sticks together and only pours if the whole clump fits.'],
+  lock: ['Corked jar', 'This jar is sealed. Finish a jar in the colour of its ribbon to open it.'],
+  crust: ['Sandstone crust', 'A hard crust caps this jar. Every pour anywhere cracks it a little until it breaks.'],
+  glass: ['Hourglass jar', 'Every 4 pours the hourglass flips over and its sand turns upside down. The dots count the pours.'],
 };
 let tipQueue = [];
 function showTipsFor(st) {
@@ -1236,6 +1364,9 @@ function showTipsFor(st) {
   if (st.hidden && !save.seen.hidden) tipQueue.push('hidden');
   if (st.hard && !save.seen.hard) tipQueue.push('hard');
   if (st.wet && st.wet.length && !save.seen.wet) tipQueue.push('wet');
+  if (st.lock && st.lock.some(c => c >= 0) && !save.seen.lock) tipQueue.push('lock');
+  if (st.crust && st.crust.some(Boolean) && !save.seen.crust) tipQueue.push('crust');
+  if (st.glass && st.glass.some(Boolean) && !save.seen.glass) tipQueue.push('glass');
   nextTip();
 }
 function nextTip() {
@@ -1245,8 +1376,8 @@ function nextTip() {
   const c = $('#tipCv').getContext('2d'); c.clearRect(0, 0, 240, 200);
   const keepW = G.wet; if (k === 'wet') G.wet = [11];
   const u = k === 'hidden' ? [0, 3, 6, 2] : k === 'wet' ? [7, 2, 11, 11] : [7, 1, 1, 9];
-  const fake = { units: u, funnel: k === 'funnel', cap: CAP, sand: newJarSand(u), hide: k === 'hidden' ? 3 : 0, cork: 0 };
-  const keep = G.g; G.g = 3.6; withCtx(c, () => drawJar(fake, -9, 120, 22, 0, 0)); G.g = keep; G.wet = keepW;
+  const fake = { units: u, funnel: k === 'funnel', cap: CAP, sand: newJarSand(u), hide: k === 'hidden' ? 3 : 0, cork: 0, lock: k === 'lock' ? 2 : -1, crust: k === 'crust' ? 3 : 0, crustN: 3, glass: k === 'glass' ? 4 : 0 };
+  const keep = G.g; G.g = 3.6; withCtx(c, () => drawJar(fake, -9, 120, k === 'glass' || k === 'lock' ? 30 : 22, 0, 0)); G.g = keep; G.wet = keepW;
   $('#tip').hidden = false;
 }
 $('#tipOk').onclick = () => { $('#tip').hidden = true; nextTip(); };
@@ -1264,6 +1395,8 @@ function doUndo() {
   G.jars.forEach((J, i) => { J.units = h.units[i] || []; J.hide = h.hide[i] || 0; J.sand.dirty = true; if (!(J.units.length === J.cap && SJ.topRun(J.units) === J.cap)) J.cork = 0; });
   G.jars[h.a].sand.cols = h.sa.map(c => c.slice()); G.jars[h.a].sand.dirty = true;
   G.jars[h.b].sand.cols = h.sb.map(c => c.slice()); G.jars[h.b].sand.dirty = true;
+  G.mv = h.mv || 0; const st = stateOf();
+  G.jars.forEach((J, i) => { J.crust = h.crust ? h.crust[i] || 0 : 0; J.crumble = 0; J.flipPending = false; if (J.glass) J.sand = newJarSand(J.units); if (J.lock >= 0) { J.opened = !SJ.locked(st, i); J.unlockT = 0; } });
   G.sel = -1; G.hint = null; sfx.drop();
 }
 $('#restartBtn').onclick = () => { if (!G || G.won) return; startLevel(G.n, G.daily); };
