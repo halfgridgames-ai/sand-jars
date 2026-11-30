@@ -27,7 +27,7 @@ const SJ = (() => {
     const unlock = { hidden: 10, funnel: 20, wet: 30, lock: 40, size: 50, crust: 60, mix: 70, glass: 80 };
     let keep;
     if (teach) keep = [teach];
-    else if (n > 100) keep = PAIRS[Math.floor(n / 10) % PAIRS.length].filter(k => on[k]);
+    else if (n > 100) { const pr = PAIRS[Math.floor(n / 10) % PAIRS.length]; keep = n % 10 === 6 ? [] : n % 3 === 0 ? pr : [pr[n % 3 - 1]]; }   // each decade mixes a pair of twists; breathers stay plain
     else keep = Object.keys(on).filter(k => on[k] && n > unlock[k]).sort((a, b) => unlock[b] - unlock[a]).slice(0, n < 90 ? 2 : 3);
     const has = k => keep.includes(k);
     return {
