@@ -7,7 +7,7 @@ const levels = pick.length ? pick : [...Array.from({ length: 30 }, (_, i) => i +
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await page.goto('file://' + path.resolve(__dirname, '../index.html')); await page.waitForTimeout(3400);
-  await page.evaluate(() => { __sj.TEST.speed = 6; __sj.save.seen = { funnel: 1, hidden: 1, hard: 1, wet: 1 }; });
+  await page.evaluate(() => { __sj.TEST.speed = 6; __sj.save.seen = { funnel: 1, hidden: 1, hard: 1, wet: 1, lock: 1, crust: 1, glass: 1 }; });
   const tap = async i => { const p = await page.evaluate(i => { const J = __sj.G.jars[i]; return [J.x, J.y - 20 * __sj.G.g]; }, i); await page.mouse.click(p[0], p[1]); };
   const res = [];
   for (const L of levels) {
@@ -17,7 +17,7 @@ const levels = pick.length ? pick : [...Array.from({ length: 30 }, (_, i) => i +
     let pours = 0;
     for (const [a, b] of sol.moves) {
       await tap(a); await tap(b); pours++;
-      await page.waitForFunction(() => !__sj.G.pours.length, null, { timeout: 8000 });
+      await page.waitForFunction(() => !__sj.G.pours.length && !__sj.G.jars.some(J => J.busy), null, { timeout: 8000 });
     }
     await page.waitForTimeout(250);
     const st = await page.evaluate(() => ({ won: __sj.G.won, win: !document.querySelector('#win').hidden, jars: __sj.G.jars.length }));
