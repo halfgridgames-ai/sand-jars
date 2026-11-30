@@ -25,6 +25,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #top>*{pointer-events:auto}
 .round{width:44px;height:44px;border-radius:50%;background:rgba(255,244,226,.92);box-shadow:0 3px 0 rgba(0,0,0,.18);display:grid;place-items:center}
 .round svg{width:22px;height:22px}
+#lvlBox{display:flex;align-items:center;gap:6px}
+#miniBottle{width:30px;height:42px;transition:transform .18s cubic-bezier(.2,1.6,.5,1)}
+#miniBottle.bump{transform:scale(1.22) rotate(-6deg)}
+.flyCoin{position:fixed;width:22px;height:22px;z-index:60;pointer-events:none;transition:transform .62s cubic-bezier(.5,-0.4,.6,1),opacity .2s .5s}
+.card h2.bounce{animation:titleIn .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes titleIn{0%{transform:scale(.4) rotate(-6deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:none}}
 #lvl{font-family:var(--display);font-size:24px;color:var(--cream);text-shadow:0 2px 0 rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
 .hardTag{font-family:var(--body);font-weight:900;font-size:12px;letter-spacing:.08em;background:var(--coral);color:#fff;padding:3px 8px;border-radius:8px;text-shadow:none}
 .coins{display:flex;align-items:center;gap:6px;background:rgba(255,244,226,.92);border-radius:22px;padding:6px 12px 6px 6px;font-weight:900;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.18);font-variant-numeric:tabular-nums}
@@ -229,7 +235,7 @@ HGSplash.show();
 
 <div id="top" hidden>
   <button class="round" id="homeBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></button>
-  <div id="lvl">Level 1</div>
+  <div id="lvlBox"><div id="lvl">Level 1</div><canvas id="miniBottle" width="60" height="84" aria-hidden="true"></canvas></div>
   <div class="coins"><i class="coin"></i><span class="coinN">0</span></div>
 </div>
 <div id="tools" hidden>
@@ -680,6 +686,7 @@ const sfx = {
     s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.3);
   },
   // finishing jars on back-to-back pours climbs a pentatonic scale
+  tick() { if (!audio()) return; if (!play('spark', 0.22, 1.5 * vary(0.05))) pluck(1568, AC.currentTime, 0.06); },
   combo(k) { if (!audio()) return; const f = [523, 587, 659, 784, 880, 1046, 1175, 1318][Math.min(7, k)]; pluck(f, AC.currentTime + 0.05, 0.13); },
   cork(k = 0) { if (!audio()) return; if (play('cork', 0.9, vary(0.05))) { play('spark', 0.28, 1 + k * 0.06, 0.05); return; } const t = AC.currentTime; tone(900, t, 0.06, 'sine', 0.25, 260); pluck(1046, t + 0.06, 0.12); },
   win() { if (!audio()) return; if (play('win', 0.75)) { play('spark', 0.35, 1, 0.25); return; } const t = AC.currentTime; [523, 659, 784, 1046, 1318].forEach((f, i) => pluck(f, t + i * 0.09, 0.16)); },
@@ -879,10 +886,10 @@ function startLevel(n, daily = false) {
   const rot = daily ? dailySeed() % 12 : (n * 5) % 12; st.jars = st.jars.map(j => j.map(c => ORDER[(c + rot) % 12]));
   G = { wet: (st.wet || []).map(c => ORDER[(c + rot) % 12]) };
   const jars = st.jars.map((units, i) => ({ units, funnel: st.funnel[i], cap: CAP, sand: newJarSand(units), hide: st.hidden && units.length === CAP ? CAP - 1 : 0, lift: 0, busy: 0, cork: units.length === CAP && SJ.topRun(units) === CAP ? 1 : 0, shake: 0, x: 0, y: 0, pose: null, glow: 0 }));
-  G = { wet: G.wet, n, daily, hard: st.hard, jars, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], won: false, hint: null, t0: performance.now(), moves: 0 };
+  G = { wet: G.wet, n, daily, hard: st.hard, jars, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], fly: [], won: false, hint: null, t0: performance.now(), moves: 0 };
   $('#top').hidden = false; $('#tools').hidden = false;
   $('#lvl').innerHTML = daily ? 'Daily jar' : `Level ${n}${st.hard ? '<span class="hardTag">HARD</span>' : ''}`;
-  layout(); updateHud();
+  layout(); updateHud(); drawMini();
   track('level_start', { level_name: daily ? 'daily' : 'level_' + n, level: n });
   if (n === 1 && !daily) tutorial(0);
   else showTipsFor(st);
@@ -906,6 +913,18 @@ function layout() {
     J.y = y0 + r * rowH + (RU + 9) * g;  // bottom of the inner jar
     if (!G.rows[r]) G.rows[r] = { y: J.y, x0: J.x, x1: J.x }; G.rows[r].x0 = Math.min(G.rows[r].x0, J.x); G.rows[r].x1 = Math.max(G.rows[r].x1, J.x);
   });
+}
+// the souvenir bottle in the top bar shows this bottle's layers so far
+function drawMini(extra = 0) {
+  const c = $('#miniBottle'); if (!c) return; const L = (save.layers || 0) + extra, bi = Math.floor(Math.max(0, L - (L % 10 === 0 && L ? 10 : 0)) / 10);
+  const filled = L % 10 === 0 && L ? 10 : L % 10; drawBottle(c.getContext('2d'), 60, 84, bottleOf(bi), filled, -1, 1, filled >= 10, true);
+}
+function bumpMini() { const c = $('#miniBottle'); if (!c) return; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 180); }
+// a pinch of the finished colour arcs up into the souvenir bottle
+function flyPinch(J, col) {
+  const c = $('#miniBottle'); if (!c || !G) return; const r = c.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height * 0.55;
+  const g = G.g, sx = J.x, sy = J.y - (RU + 10) * g;
+  for (let k = 0; k < 22; k++) G.fly.push({ sx: sx + (Math.random() - 0.5) * CU * g * 0.6, sy, cx: (sx + tx) / 2 + (Math.random() - 0.5) * 60, cy: Math.min(sy, ty) - 60 - Math.random() * 50, tx: tx + (Math.random() - 0.5) * 6, ty, t: -k * 0.018, dur: 0.62 + Math.random() * 0.12, c: RGB[col][(k % 4)], last: k === 21 });
 }
 function updateHud() {
   $$('.coinN').forEach(e => e.textContent = save.coins);
@@ -1022,7 +1041,7 @@ function stepPours(dt) {
 }
 function afterPour(P) {
   const B = G.jars[P.b];
-  if (B.units.length === B.cap && SJ.topRun(B.units) === B.cap && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); hapt.thunk(); G.combo = (G.lastCork === G.moves - 1 ? (G.combo || 0) + 1 : 0); G.lastCork = G.moves; if (G.combo) sfx.combo(G.combo); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; sparkle(B); } }, 260); }
+  if (B.units.length === B.cap && SJ.topRun(B.units) === B.cap && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); hapt.thunk(); G.combo = (G.lastCork === G.moves - 1 ? (G.combo || 0) + 1 : 0); G.lastCork = G.moves; if (G.combo) sfx.combo(G.combo); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; B.sweep = 1; B.jump = 1; sparkle(B); flyPinch(B, B.units[0]); } }, 260); }
   if (!G.pours.length && SJ.solved(stateOf()) && !G.won) { G.won = true; const g0 = G; setTimeout(() => { if (G === g0) { G.hopT = 0; confetti(); } }, 300); setTimeout(() => { if (G === g0) win(); }, 1000); return; }
   if (!G.pours.length && !G.won && SJ.moves(stateOf(), false).length === 0) setTimeout(() => { if (G && !G.won && !G.pours.length) $('#stuck').hidden = false; }, 500);
 }
@@ -1089,7 +1108,8 @@ function drawJar(J, i, x, y, ang, t) {
   const sh = ctx.createLinearGradient(-hw, 0, hw, 0); sh.addColorStop(0, 'rgba(30,14,40,.42)'); sh.addColorStop(0.12, 'rgba(30,14,40,.08)'); sh.addColorStop(0.2, 'rgba(255,255,255,0)'); sh.addColorStop(0.8, 'rgba(255,255,255,0)'); sh.addColorStop(0.9, 'rgba(30,14,40,.12)'); sh.addColorStop(1, 'rgba(30,14,40,.48)');
   ctx.fillStyle = sh; ctx.fillRect(-hw - g, 0, hw * 2 + 2 * g, bot + g);
   ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(0, bot - 1.1 * g, hw * 0.9, 1.5 * g, 0, 0, 7); ctx.fill();
-  // a glint sweeps across now and then
+  // a glint sweeps across now and then, and a bright one when the jar is finished
+  if (J.sweep > 0) { const gx = -hw * 2 + (1 - J.sweep) * hw * 4.4; const gl = ctx.createLinearGradient(gx - 7 * g, 0, gx + 7 * g, 0); gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(0.5, `rgba(255,252,235,${0.75 * Math.min(1, J.sweep * 2)})`); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.save(); ctx.transform(1, 0, -0.45, 1, 0, 0); ctx.fillRect(gx - 7 * g, 0, 14 * g, bot); ctx.restore(); }
   const gp = ((t / 1000 + i * 0.73) % 6.5) / 1.1;
   if (gp < 1) { const gx = -hw * 2 + gp * hw * 4; const gl = ctx.createLinearGradient(gx - 5 * g, 0, gx + 5 * g, 0); gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(0.5, 'rgba(255,255,255,.28)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.save(); ctx.transform(1, 0, -0.45, 1, 0, 0); ctx.fillRect(gx - 5 * g, 0, 10 * g, bot); ctx.restore(); }
   ctx.restore();
@@ -1158,11 +1178,14 @@ function frame(t) {
       if (J.shake > 0) J.shake = Math.max(0, J.shake - dt * 3);
       if (J.sq > 0) J.sq = Math.max(0, J.sq - dt * 2.4);
       if (J.glow > 0) J.glow = Math.max(0, J.glow - dt * 1.6);
+      if (J.sweep > 0) J.sweep = Math.max(0, J.sweep - dt * 1.7);
+      if (J.jump > 0) J.jump = Math.max(0, J.jump - dt * 2.8);
       const hop = G.hopT !== undefined ? Math.max(0, Math.sin(Math.min(Math.PI, Math.max(0, G.hopT - i * 0.07) * 9))) * 9 * g : 0;
       if (!J.pose) {
         ctx.fillStyle = `rgba(30,10,25,${0.28 - Math.min(0.18, J.lift * 0.1)})`; ctx.beginPath(); ctx.ellipse(J.x, J.y - 0.1 * g, (CU / 2 + 1) * g * (1 - J.lift * 0.08), 1.5 * g, 0, 0, 7); ctx.fill();
         const wob = J.lift > 0.3 ? Math.sin(t / 260 + i) * 0.025 * J.lift : 0;
-        drawJar(J, i, J.x + Math.sin(J.shake * 30) * J.shake * 4, J.y - (RU + 6) * g - J.lift * 8 * g - hop, wob, t);
+        const jmp = J.jump > 0 ? Math.sin((1 - J.jump) * Math.PI) * 7 * g : 0;
+        drawJar(J, i, J.x + Math.sin(J.shake * 30) * J.shake * 4, J.y - (RU + 6) * g - J.lift * 8 * g - hop - jmp, wob + (J.jump > 0 ? Math.sin((1 - J.jump) * Math.PI * 2) * 0.05 : 0), t);
       }
     });
     G.jars.forEach((J, i) => { if (J.pose) drawJar(J, i, J.pose.x, J.pose.y, J.pose.ang, t); });
@@ -1178,6 +1201,13 @@ function frame(t) {
       if (s.star) { const r = (s.r || 4) * (0.6 + 0.4 * s.life); ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.life * 4); ctx.fillStyle = s.c; ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rad = k % 2 ? r * 0.38 : r; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } ctx.fill(); ctx.restore(); }
       else { ctx.fillStyle = s.c; ctx.fillRect(s.x - 2, s.y - 2, 4, 4); ctx.fillStyle = '#fff'; ctx.fillRect(s.x - 1, s.y - 1, 2, 2); }
       ctx.globalAlpha = 1;
+    }
+    // sand pinches flying to the souvenir bottle
+    for (let i = G.fly.length - 1; i >= 0; i--) {
+      const f = G.fly[i]; f.t += dt; if (f.t < 0) continue; const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k), u = 1 - e;
+      const x = u * u * f.sx + 2 * u * e * f.cx + e * e * f.tx, y = u * u * f.sy + 2 * u * e * f.cy + e * e * f.ty, sz = Math.max(1.5, G.g * 0.7) * (1 - 0.4 * k);
+      ctx.fillStyle = f.c; ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      if (k >= 1) { G.fly.splice(i, 1); if (f.last) { bumpMini(); sfx.tick(); } }
     }
     if (G.tut !== null && G.tut !== undefined) placeHand();
   }
@@ -1283,15 +1313,39 @@ function win() {
   countUp($('#winCoins'), coins); $('#tripleBtn').hidden = false; $('#tripleBtn').disabled = false;
   $('#tripleBtn').lastChild.textContent = `Collect ×3`;
   G.winCoins = coins;
-  $('#win').hidden = false; updateHud();
+  $('#win').hidden = false; const h2 = $('#winTitle'); h2.classList.remove('bounce'); void h2.offsetWidth; h2.classList.add('bounce');
+  updateHud(); drawMini();
   WINANIM = { b, layerIdx, t0: performance.now(), done: false };
   if (n === 1 && !daily) money.askConsent();
 }
-function countUp(el, to) { const t0 = performance.now(); el.textContent = '+0'; const f = () => { const k = Math.min(1, (performance.now() - t0) / 700); el.textContent = '+' + Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); else sfx.coin(); }; setTimeout(f, 350); }
+function countUp(el, to) { const t0 = performance.now(); el.textContent = '+0'; const f = () => { const k = Math.min(1, (performance.now() - t0) / 700); el.textContent = '+' + Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); else { sfx.coin(); flyCoins(el); } }; setTimeout(f, 350); }
+// a few coins hop from the reward up to the coin counter
+function flyCoins(from) {
+  const a = from.getBoundingClientRect(), dest = document.querySelector('#top .coins .coin') || document.querySelector('.coins .coin'); if (!dest) return; const b = dest.getBoundingClientRect(); if (!b.width) return;
+  for (let k = 0; k < 6; k++) {
+    const e = document.createElement('i'); e.className = 'coin flyCoin'; e.style.left = (a.left + a.width / 2 - 11 + (k - 2.5) * 8) + 'px'; e.style.top = (a.top + a.height / 2 - 11) + 'px'; document.body.appendChild(e);
+    setTimeout(() => { e.style.transform = `translate(${b.left - a.left - a.width / 2 + 11 - (k - 2.5) * 8}px,${b.top - a.top - a.height / 2 + 11}px) scale(.8)`; e.style.opacity = 0; }, 30 + k * 55);
+    setTimeout(() => { e.remove(); if (k === 5) { sfx.tick(); const c = document.querySelector('#top .coins'); if (c) { c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260 }); } } }, 720 + k * 55);
+  }
+}
 function stepWin(t) {
-  const W2 = WINANIM, c = $('#winBottle').getContext('2d'); const k = Math.min(1, (t - W2.t0 - 300) / 1400);
-  drawBottle(c, 300, 420, W2.b, W2.layerIdx, W2.layerIdx, Math.max(0, k), false);
-  if (k >= 1 && !W2.done) { W2.done = true; sfx.layer(); drawBottle(c, 300, 420, W2.b, W2.layerIdx + 1, -1, 1, W2.layerIdx === 9); if (W2.layerIdx === 9) sfx.cork(); WINANIM = null; }
+  const W2 = WINANIM, cv2 = $('#winBottle'), c = cv2.getContext('2d'); const k = Math.min(1, (t - W2.t0 - 300) / 1400);
+  if (!W2.done) {
+    drawBottle(c, 300, 420, W2.b, W2.layerIdx, W2.layerIdx, Math.max(0, k), false);
+    if (k >= 1) { W2.done = true; W2.t1 = t; sfx.layer(); drawBottle(c, 300, 420, W2.b, W2.layerIdx + 1, -1, 1, W2.layerIdx === 9); if (W2.layerIdx === 9) { sfx.cork(); hapt.thunk(); } else WINANIM = null; }
+    return;
+  }
+  // a finished bottle spins once, sparkles, and gets its name label
+  const s = Math.min(1, (t - W2.t1) / 900), sp = Math.cos(s * Math.PI * 2), e = 1 - Math.pow(1 - s, 3);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 420);
+  c.save(); c.translate(150, 0); c.scale(Math.max(0.06, Math.abs(sp)), 1); c.translate(-150, 0);
+  drawBottle(c, 300, 420, W2.b, 10, -1, 1, true, false); c.restore();
+  c.save(); c.globalAlpha = Math.min(1, s * 1.6);
+  for (let j = 0; j < 9; j++) { const a = j / 9 * 6.283 + t / 900, r = 120 + 26 * Math.sin(t / 160 + j); const x = 150 + Math.cos(a) * r * 0.85, y = 210 + Math.sin(a) * r; c.fillStyle = j % 2 ? '#fff3c4' : '#ffd36b'; c.beginPath(); for (let q = 0; q < 8; q++) { const aa = q * Math.PI / 4, rr2 = q % 2 ? 3 : 8; c.lineTo(x + Math.cos(aa) * rr2, y + Math.sin(aa) * rr2); } c.fill(); }
+  if (s > 0.55) { const ls = Math.min(1, (s - 0.55) / 0.45), lw = 220 * (0.6 + 0.4 * ls); c.globalAlpha = ls; c.fillStyle = '#fff6e6'; c.strokeStyle = '#c98f5a'; c.lineWidth = 4; c.beginPath(); c.roundRect ? c.roundRect(150 - lw / 2, 270, lw, 52, 12) : c.rect(150 - lw / 2, 270, lw, 52); c.fill(); c.stroke(); c.fillStyle = '#3a2656'; c.font = '400 26px ' + getComputedStyle(document.body).getPropertyValue('--display') + ', Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(W2.b.name, 150, 297, lw - 20); }
+  c.restore();
+  if (s >= 1 && !W2.ding) { W2.ding = true; sfx.win(); }
+  if (s >= 1 && t - W2.t1 > 2600) WINANIM = null;
 }
 $('#tripleBtn').onclick = async () => {
   $('#tripleBtn').disabled = true; const ok = await money.rewarded('Collect triple coins');
