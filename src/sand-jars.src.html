@@ -257,6 +257,8 @@ const SEEDS = /*@SEEDS*/;
 const CAP = SJ.CAP, COLS = 64, RPU = 24, ROWS = CAP * RPU + 18, PER_UNIT = COLS * RPU;
 // jar drawing works in units where the inside is 24 wide; a sand grain is SC of a unit
 const SC = 24 / COLS, CU = 24, RU = ROWS * SC;
+// big jars hold 5 scoops, small 3, the mixing bowl 2 and the Grand Jar 6, so each jar has its own height
+const ruOf = J => ((J && J.cap) || CAP) * RPU * SC + 18 * SC;
 
 /* ---------- save ---------- */
 const KEY = 'sandjars.v1';
@@ -452,6 +454,7 @@ const sfx = {
   },
   // finishing jars on back-to-back pours climbs a pentatonic scale
   crack() { if (!audio()) return; play('drop', 0.7, 0.55); const t = AC.currentTime; tone(240, t, 0.09, 'triangle', 0.14, 120); tone(130, t + 0.05, 0.14, 'sine', 0.16, 70); },
+  mix() { if (!audio()) return; const t = AC.currentTime; play('pour', 0.3, 0.75, 0, 1.0); [392, 494, 587, 784].forEach((f, k) => pluck(f, t + 0.15 + k * 0.2, 0.07)); },
   flip() { if (!audio()) return; play('pick', 0.5, 0.7); play('pour', 0.25, 1.3, 0.15, 0.35); },
   tick() { if (!audio()) return; if (!play('spark', 0.22, 1.5 * vary(0.05))) pluck(1568, AC.currentTime, 0.06); },
   combo(k) { if (!audio()) return; const f = [523, 587, 659, 784, 880, 1046, 1175, 1318][Math.min(7, k)]; pluck(f, AC.currentTime + 0.05, 0.13); },
@@ -504,12 +507,12 @@ const probe = document.createElement('div'); probe.style.cssText = 'position:fix
 const safeTop = () => parseFloat(getComputedStyle(probe).paddingTop) || 0, safeBottom = () => parseFloat(getComputedStyle(probe).paddingBottom) || 0;
 /* ---------- the level ---------- */
 let G = null;   // current level state
-function newJarSand(units) {
+function newJarSand(units, cap = CAP) {
   // columns of grains; each grain packs colour, shade and scoop slot
   const cols = Array.from({ length: COLS }, () => []);
   // per-column stickiness: wet sand holds lumpy shoulders instead of a perfect cone
   const coh = []; { let v = Math.random(); for (let x = 0; x < COLS; x++) { v = 0.75 * v + 0.25 * Math.random(); coh.push(v); } }
-  const J = { cols, coh, img: null, cv: null, dirty: true };
+  const J = { cols, coh, img: null, cv: null, dirty: true, rows: cap * RPU + 18 };
   units.forEach((c, slot) => { const r = Math.random; const centre = 8 + r() * (COLS - 16); for (let i = 0; i < PER_UNIT; i++) addGrain(J, Math.max(0, Math.min(COLS - 1, Math.round(centre + (r() - 0.5) * 26))), c, slot, undefined, isWet(c) ? 2 : 90); for (let k = 0; k < 80 && relax(J, 4000); k++); });
   J.loose = false; return J;
 }
@@ -557,7 +560,7 @@ function relax(J, budget, ang = 0) {
         const dir = side ? 1 : -1, t = T[side];
         let span = t < 0.85 ? 3 : 1, to = x + dir * span;
         if (to < 0 || to >= COLS) { span = 1; to = x + dir; } if (to < 0 || to >= COLS) continue;
-        const h2 = cols[to].length; if (h2 >= ROWS) continue;
+        const h2 = cols[to].length; if (h2 >= (J.rows || ROWS)) continue;
         const drop = h - h2 - 1;
         if (drop >= span * t + 0.25 && (t < 0 || h - h2 >= 2) && drop - span * t > bestDrop) { bestDrop = drop - span * t; best = to; }
       }
@@ -587,7 +590,7 @@ const isWet = c => !!(G && G.wet && G.wet.includes(c));
 // sand drawn pixel by pixel: grains are jittered across column and layer borders so the strata look like real sand art
 function jarImage(J, hide) {
   const cell = Math.max(2, Math.min(6, Math.round((G ? G.g : 3) * SC * DPR)));
-  if (!J.cv || J.cell !== cell) { J.cv = document.createElement('canvas'); J.cv.width = COLS * cell; J.cv.height = ROWS * cell; J.cx = J.cv.getContext('2d'); J.cell = cell; J.dirty = true; J.id = null; }
+  if (!J.cv || J.cell !== cell) { J.cv = document.createElement('canvas'); J.cv.width = COLS * cell; J.cv.height = (J.rows || ROWS) * cell; J.cx = J.cv.getContext('2d'); J.cell = cell; J.dirty = true; J.id = null; }
   // slides alone redraw every other frame; grains arriving or leaving redraw at once
   if (!J.dirty && J.soft && FRAME_NO - (J.drawnAt || 0) >= 2) J.dirty = true;
   if (!J.dirty) return J.cv;
@@ -595,7 +598,7 @@ function jarImage(J, hide) {
   const Wd = J.cv.width, Hd = J.cv.height;
   if (!J.id) J.id = J.cx.createImageData(Wd, Hd);
   const d = J.id.data; d.fill(0);
-  const cols = J.cols, src = cols.map(c => Math.min(c.length, ROWS));
+  const cols = J.cols, src = cols.map(c => Math.min(c.length, J.rows || ROWS));
   const hts = src, near = null;
   const wetTop = hts.map((h, x) => h > 0 && isWet(cols[x][h - 1] & 15)), coh = J.coh || [];
   const lump = hts.map((h, x) => ((coh[x] || 0.5) - 0.5) * 7 + Math.sin(x * 1.7 + (coh[(x + 7) % COLS] || 0) * 9) * 1.1);
@@ -647,14 +650,27 @@ function levelState(n, daily) {
 }
 // colours that sit next to each other in this list look clearly different
 const ORDER = [0, 6, 2, 8, 4, 10, 1, 7, 3, 9, 5, 11];
+// mixing bowl recipes in palette colours: a + b = m
+const MIXES = [[2, 7, 4], [0, 2, 1], [0, 7, 8], [0, 10, 9], [6, 2, 3], [6, 4, 5]];
+// level colours to palette colours: the usual rotation, except mix colours follow a real recipe and the Grand Jar's colour is gold
+function paletteFor(st, rot, n) {
+  const map = {}, used = new Set();
+  if (st.mix) { const R = MIXES[n % MIXES.length]; st.mix.forEach((c, k) => { map[c] = R[k]; used.add(R[k]); }); }
+  if (st.grand) { map[st.grand[1]] = 2; used.add(2); }
+  let q = 0;
+  for (let c = 0; c < 12; c++) { if (map[c] !== undefined) continue; let p = ORDER[(c + rot + q) % 12]; while (used.has(p)) { q++; p = ORDER[(c + rot + q) % 12]; } map[c] = p; used.add(p); }
+  return c => map[c];
+}
 function startLevel(n, daily = false) {
   hideAll();
   const st = levelState(n, daily);
-  const rot = daily ? dailySeed() % 12 : (n * 5) % 12; st.jars = st.jars.map(j => j.map(c => ORDER[(c + rot) % 12]));
-  G = { wet: (st.wet || []).map(c => ORDER[(c + rot) % 12]) };
-  const lk = i => st.lock && st.lock[i] >= 0 ? ORDER[(st.lock[i] + rot) % 12] : -1;
-  const jars = st.jars.map((units, i) => ({ units, funnel: st.funnel[i], cap: CAP, lock: lk(i), opened: false, crust: st.crust ? st.crust[i] : 0, crustN: st.crust ? st.crust[i] : 0, glass: st.glass ? st.glass[i] : 0, sand: newJarSand(units), hide: st.hidden && units.length === CAP && !(st.glass && st.glass[i]) ? CAP - 1 : 0, lift: 0, busy: 0, cork: units.length === CAP && SJ.topRun(units) === CAP ? 1 : 0, shake: 0, x: 0, y: 0, pose: null, glow: 0 }));
-  G = { wet: G.wet, n, daily, hard: st.hard, jars, mv: 0, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], fly: [], won: false, hint: null, t0: performance.now(), moves: 0 };
+  const rot = daily ? dailySeed() % 12 : (n * 5) % 12, pc = paletteFor(st, rot, n);
+  const fin = st.jars.map((j, i) => j.length > 0 && SJ.isDone(st, i));
+  st.jars = st.jars.map(j => j.map(pc));
+  G = { wet: (st.wet || []).map(pc) };
+  const gi = st.grand ? st.grand[0] : -1, lk = i => i === gi ? pc(st.grand[1]) : st.lock && st.lock[i] >= 0 ? pc(st.lock[i]) : -1;
+  const jars = st.jars.map((units, i) => { const cap = SJ.capOf(st, i); return { units, funnel: st.funnel[i], cap, bowl: i === st.bowl, grand: i === gi, lock: lk(i), opened: false, crust: st.crust ? st.crust[i] : 0, crustN: st.crust ? st.crust[i] : 0, glass: st.glass ? st.glass[i] : 0, sand: newJarSand(units, cap), hide: st.hidden && units.length >= 3 && !(st.glass && st.glass[i]) ? units.length - 1 : 0, lift: 0, busy: 0, cork: fin[i] ? 1 : 0, shake: 0, x: 0, y: 0, pose: null, glow: 0 }; });
+  G = { wet: G.wet, mix: st.mix ? st.mix.map(pc) : null, grandC: gi >= 0 ? pc(st.grand[1]) : -1, n, daily, hard: st.hard, jars, mv: 0, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], fly: [], won: false, hint: null, t0: performance.now(), moves: 0 };
   $('#top').hidden = false; $('#tools').hidden = false;
   $('#lvl').innerHTML = daily ? 'Daily jar' : `Level ${n}${st.hard ? '<span class="hardTag">HARD</span>' : ''}`;
   layout(); updateHud(); drawMini();
@@ -664,22 +680,21 @@ function startLevel(n, daily = false) {
   $('#toast').hidden = true; if (st.hard && !daily) toast('Hard level. Double coins!', 2200);
 }
 function layout() {
-  const n = G.jars.length;
+  const gi = G.jars.findIndex(J => J.grand), rest = G.jars.map((J, i) => i).filter(i => i !== gi), n = rest.length;
   const perRow = n <= 5 ? n : n <= 10 ? Math.ceil(n / 2) : Math.ceil(n / 3);
-  const rows = Math.ceil(n / perRow);
-  const top = 74 + safeTop(), bottom = 100 + safeBottom();
+  const rows = []; if (gi >= 0) rows.push([gi]); for (let k = 0; k < n; k += perRow) rows.push(rest.slice(k, k + perRow));
+  const top = 74 + safeTop() + (gi >= 0 ? 10 : 0), bottom = 100 + safeBottom();
   const availW = W - 24, availH = H - top - bottom;
-  // jar footprint in grains: inner width COLS + walls, inner height RU + rim + shelf gap
-  const jw = CU + 6, jh = RU + 14;
-  const g = Math.min(availW / (perRow * jw), availH / (rows * jh), 4.6);
-  const rowH = jh * g, blockH = rows * rowH, y0 = top + (availH - blockH) / 2;
+  // jar footprint in grains: inner width COLS + walls; each row is as tall as its tallest jar plus rim and shelf gap
+  const jw = CU + 6, rh = rows.map(r => Math.max(...r.map(i => ruOf(G.jars[i]))) + 14), sumH = rh.reduce((a, b) => a + b, 0);
+  const g = Math.min(availW / (perRow * jw), availH / sumH, 4.6);
+  let y = top + (availH - sumH * g) / 2;
   G.g = g; G.rows = [];
-  G.jars.forEach((J, i) => {
-    const r = Math.floor(i / perRow), inRow = Math.min(perRow, n - r * perRow), k = i - r * perRow;
-    const spacing = Math.min(jw * g * 1.18, availW / inRow);
-    J.x = W / 2 + (k - (inRow - 1) / 2) * spacing;
-    J.y = y0 + r * rowH + (RU + 9) * g;  // bottom of the inner jar
-    if (!G.rows[r]) G.rows[r] = { y: J.y, x0: J.x, x1: J.x }; G.rows[r].x0 = Math.min(G.rows[r].x0, J.x); G.rows[r].x1 = Math.max(G.rows[r].x1, J.x);
+  rows.forEach((row, r) => {
+    const spacing = Math.min(jw * g * 1.18, availW / row.length), by = y + (rh[r] - 5) * g;   // bottom of the inner jars
+    row.forEach((i, k) => { const J = G.jars[i]; J.x = W / 2 + (k - (row.length - 1) / 2) * spacing; J.y = by; });
+    G.rows.push({ y: by, x0: G.jars[row[0]].x, x1: G.jars[row[row.length - 1]].x });
+    y += rh[r] * g;
   });
 }
 // the souvenir bottle in the top bar shows this bottle's layers so far
@@ -691,7 +706,7 @@ function bumpMini() { const c = $('#miniBottle'); if (!c) return; c.classList.re
 // a pinch of the finished colour arcs up into the souvenir bottle
 function flyPinch(J, col) {
   const c = $('#miniBottle'); if (!c || !G) return; const r = c.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height * 0.55;
-  const g = G.g, sx = J.x, sy = J.y - (RU + 10) * g;
+  const g = G.g, sx = J.x, sy = J.y - (ruOf(J) + 10) * g;
   for (let k = 0; k < 22; k++) G.fly.push({ sx: sx + (Math.random() - 0.5) * CU * g * 0.6, sy, cx: (sx + tx) / 2 + (Math.random() - 0.5) * 60, cy: Math.min(sy, ty) - 60 - Math.random() * 50, tx: tx + (Math.random() - 0.5) * 6, ty, t: -k * 0.018, dur: 0.62 + Math.random() * 0.12, c: RGB[col][(k % 4)], last: k === 21 });
 }
 function updateHud() {
@@ -706,14 +721,14 @@ function toast(msg, ms = 2000) { const t = $('#toast'); t.textContent = msg; t.h
 /* ---------- input ---------- */
 function jarAt(px, py) {
   if (!G) return -1; const g = G.g; let best = -1, bd = 1e9;
-  G.jars.forEach((J, i) => { const hw = (CU / 2 + 4) * g, top = J.y - (RU + 7) * g, bot = J.y + 4 * g; if (px > J.x - hw && px < J.x + hw && py > top - 10 && py < bot + 10) { const d = Math.abs(px - J.x); if (d < bd) { bd = d; best = i; } } });
+  G.jars.forEach((J, i) => { const hw = (CU / 2 + 4) * g, top = J.y - (ruOf(J) + 7) * g, bot = J.y + 4 * g; if (px > J.x - hw && px < J.x + hw && py > top - 10 && py < bot + 10) { const d = Math.abs(px - J.x); if (d < bd) { bd = d; best = i; } } });
   return best;
 }
-function canPick(i) { const J = G.jars[i]; return J.units.length && !J.busy && !whyBlocked(i) && !(J.units.length === J.cap && SJ.topRun(J.units) === J.cap); }
+function canPick(i) { const J = G.jars[i]; return J.units.length && !J.busy && !whyBlocked(i) && !SJ.isDone(stateOf(), i); }
 function refuse(i) { const J = G.jars[i]; J.shake = 1; const w = whyBlocked(i); if (w) { toast(w, 2200); sfx.nope(); } else if (J.units.length) sfx.nope(); }
-function stateOf() { return { jars: G.jars.map(J => J.units), funnel: G.jars.map(J => J.funnel), caps: G.jars.map(J => J.cap), wet: G.wet, lock: G.jars.map(J => J.lock >= 0 ? J.lock : -1), crust: G.jars.map(J => J.crust || 0), glass: G.jars.map(J => J.glass || 0), mv: G.mv || 0 }; }
+function stateOf() { return { jars: G.jars.map(J => J.units), funnel: G.jars.map(J => J.funnel), caps: G.jars.map(J => J.cap), wet: G.wet, lock: G.jars.map(J => J.lock >= 0 ? J.lock : -1), crust: G.jars.map(J => J.crust || 0), glass: G.jars.map(J => J.glass || 0), mv: G.mv || 0, bowl: G.jars.findIndex(J => J.bowl), mix: G.mix, grand: G.grandC >= 0 ? [G.jars.findIndex(J => J.grand), G.grandC, CAP + 2] : null }; }
 // why a jar can't be used right now, or ''
-function whyBlocked(i) { const J = G.jars[i], st = stateOf(); if (J.crust > 0) return `The crust cracks after ${J.crust} more pour${J.crust > 1 ? 's' : ''}.`; if (SJ.locked(st, i)) return `Finish a ${NAMES[J.lock]} jar to open this one.`; return ''; }
+function whyBlocked(i) { const J = G.jars[i], st = stateOf(); if (J.crust > 0) return `The crust cracks after ${J.crust} more pour${J.crust > 1 ? 's' : ''}.`; if (J.grand && SJ.locked(st, i)) return 'Finish every other colour to open the Grand Jar.'; if (SJ.locked(st, i)) return `Finish a ${NAMES[J.lock]} jar to open this one.`; return ''; }
 cv.addEventListener('pointerdown', e => {
   if (!G || G.won) return; audio();
   const i = jarAt(e.clientX, e.clientY);
@@ -739,14 +754,14 @@ function pour(a, b, record = true) {
     if (G.hist.length > 60) G.hist.shift();
   }
   const st = stateOf(), from = A.units.length, to = B.units.length;
-  const c = A.units[A.units.length - 1], n = SJ.apply(st, a, b);
+  const c = A.units[A.units.length - 1], premix = B.bowl && B.units.length === 1 && B.units[0] !== c, n = SJ.apply(st, a, b);
   G.mv = st.mv;
   G.jars.forEach((J, i) => { if (J.crust > 0 && !st.crust[i]) J.crumblePending = true; J.crust = st.crust[i]; if (J.glass && st.mv % J.glass === 0) J.flipPending = true; });
   const hb = A.hide; A.hide = Math.min(A.hide, Math.max(0, A.units.length - 1)); if (hb !== A.hide) A.sand.dirty = true;
   G.moves++; G.hint = null;
   if (G.tut === 1 || G.tut === 3) tutorial(G.tut + 1);
   // the animation: lift, fly over the target, tilt, stream, return
-  const P = { a, b, n, c, wet: isWet(c), slots: [], tslots: [], t: 0, phase: 0, emitted: 0, landed: 0, total: n * PER_UNIT, side: B.x >= A.x ? 1 : -1 };
+  const P = { a, b, n, c, mix: premix ? B.units[0] : -1, wet: isWet(c), slots: [], tslots: [], t: 0, phase: 0, emitted: 0, landed: 0, total: n * PER_UNIT, side: B.x >= A.x ? 1 : -1 };
   for (let k = 0; k < n; k++) { P.slots.push(from - 1 - k); P.tslots.push(to + k); }
   A.busy++; B.busy++; G.pours.push(P); A.sand.only = new Set(P.slots);
   P.dur = (P.wet ? 0.4 : 0.32) + n * 0.2; sfx.pour(P.dur / TEST.speed, 0.36 / TEST.speed, P.wet, n);
@@ -762,13 +777,13 @@ function stepPours(dt) {
     const A = G.jars[P.a], B = G.jars[P.b];
     P.t += dt;
     const fly = 0.2, tilt = 0.14;
-    const mouthY = B.y - (RU + 6) * g - 14 * g;   // pour point above the target's rim
+    const mouthY = B.y - (ruOf(B) + 6) * g - 14 * g;   // pour point above the target's rim
     const tx = B.x - P.side * 0.2 * g, ty = mouthY;
     if (P.phase === 0) { // fly
-      const k = ease(Math.min(1, P.t / fly)); A.pose = { x: lerp(A.x, tx, k), y: lerp(A.y - (RU + 6) * g - A.lift * 8 * g, ty, k) - Math.sin(k * Math.PI) * 10 * g, ang: k * 0.3 * P.side };
+      const k = ease(Math.min(1, P.t / fly)); A.pose = { x: lerp(A.x, tx, k), y: lerp(A.y - (ruOf(A) + 6) * g - A.lift * 8 * g, ty, k) - Math.sin(k * Math.PI) * 10 * g, ang: k * 0.3 * P.side };
       if (P.t >= fly) { P.phase = 1; P.t = 0; }
     } else if (P.phase === 1) { // tilt
-      const fill = A.units.length / CAP; const ang = (1.45 - fill * 0.35) * P.side;
+      const fill = A.units.length / A.cap; const ang = (1.45 - fill * 0.35) * P.side;
       const k = ease(Math.min(1, P.t / tilt)); A.pose = { x: tx, y: ty, ang: lerp(0.3 * P.side, ang, k) }; P.ang = ang;
       if (P.t >= tilt) { P.phase = 2; P.t = 0; }
     } else if (P.phase === 2) { // stream: the jar tips a little further as it empties, like a real pour
@@ -790,7 +805,7 @@ function stepPours(dt) {
       const k = ease(Math.min(1, P.t / tilt)); A.pose = { x: tx, y: ty, ang: (P.angNow || P.ang) * (1 - k) };
       if (P.t >= tilt) { P.phase = 4; P.t = 0; }
     } else if (P.phase === 4) { // fly home
-      const k = ease(Math.min(1, P.t / fly)); A.pose = { x: lerp(tx, A.x, k), y: lerp(ty, A.y - (RU + 6) * g, k) - Math.sin(k * Math.PI) * 8 * g, ang: Math.sin(k * Math.PI) * -0.12 * P.side };
+      const k = ease(Math.min(1, P.t / fly)); A.pose = { x: lerp(tx, A.x, k), y: lerp(ty, A.y - (ruOf(A) + 6) * g, k) - Math.sin(k * Math.PI) * 8 * g, ang: Math.sin(k * Math.PI) * -0.12 * P.side };
       if (P.t >= fly) { P.phase = 5; A.sand.only = null; A.sand.loose = true; A.pose = null; A.busy--; A.lift = 0; A.lv = 0; A.sq = 0.6; sfx.land(); }
     }
   }
@@ -814,22 +829,41 @@ function stepPours(dt) {
 }
 function afterPour(P) {
   const B = G.jars[P.b];
+  // two different colours in the bowl swirl together into the mixed colour
+  if (P.mix >= 0) { B.mixT = 0.001; B.mixTo = P.mix; B.mixDone = 0; B.mixList = null; B.busy++; sfx.mix(); return; }
   // twists react once the sand has settled: crusts break, hourglasses flip, corks pop
   if (!G.pours.length) G.jars.forEach(J => {
     if (J.crumblePending) { J.crumblePending = false; J.crumble = 1; sfx.crack(); hapt.thunk(); }
     if (J.flipPending && !J.busy) { J.flipPending = false; J.flip = 0.001; J.busy++; sfx.flip(); }
   });
   { const st = stateOf(); G.jars.forEach((J, i) => { if (J.lock >= 0 && !J.opened && !SJ.locked(st, i)) { J.opened = true; J.unlockT = 1; setTimeout(() => { if (G) { sfx.cork(2); sparkle(J); } }, 200); } }); }
-  if (B.units.length === B.cap && SJ.topRun(B.units) === B.cap && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); hapt.thunk(); G.combo = (G.lastCork === G.moves - 1 ? (G.combo || 0) + 1 : 0); G.lastCork = G.moves; if (G.combo) sfx.combo(G.combo); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; B.sweep = 1; B.jump = 1; sparkle(B); flyPinch(B, B.units[0]); } }, 260); }
+  if (B.units.length && SJ.isDone(stateOf(), P.b) && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); hapt.thunk(); G.combo = (G.lastCork === G.moves - 1 ? (G.combo || 0) + 1 : 0); G.lastCork = G.moves; if (G.combo) sfx.combo(G.combo); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; B.sweep = 1; B.jump = 1; sparkle(B); flyPinch(B, B.units[0]); } }, 260); }
   if (!G.pours.length && SJ.solved(stateOf()) && !G.won) { G.won = true; const g0 = G; setTimeout(() => { if (G === g0) { G.hopT = 0; confetti(); } }, 300); setTimeout(() => { if (G === g0) win(); }, 1000); return; }
   if (!G.pours.length && !G.won && SJ.moves(stateOf(), false).length === 0) setTimeout(() => { if (G && !G.won && !G.pours.length) $('#stuck').hidden = false; }, 500);
 }
+// the bowl's sand turns to the new colour in a spiral, grain by grain, while the bowl swirls
+function stepMix(J, i, dt) {
+  const cols = J.sand.cols;
+  if (!J.mixList) {
+    let mh = 0; for (const c of cols) mh = Math.max(mh, c.length);
+    J.mixList = []; for (let x = 0; x < COLS; x++) for (let k = 0; k < cols[x].length; k++) { const dx = (x - COLS / 2) * 0.5, dy = k - mh / 2; J.mixList.push([x, k, ((Math.atan2(dy, dx) / 6.283 + 0.5) + Math.hypot(dx, dy) * 0.035 + Math.random() * 0.08) % 1]); }
+    J.mixList.sort((p, q) => p[2] - q[2]);
+  }
+  J.mixT += dt / 1.15; const k = Math.min(1, J.mixT), want = Math.floor(J.mixList.length * (k < 0.15 ? 0 : ease((k - 0.15) / 0.85)));
+  while (J.mixDone < want) { const [x, r] = J.mixList[J.mixDone++], col = cols[x]; if (r < col.length) col[r] = (col[r] & ~15) | J.mixTo; }
+  J.sand.dirty = true; if (FRAME_NO % 5 === 0) hapt.tick();
+  if (J.mixT >= 1) {
+    for (const col of cols) for (let r = 0; r < col.length; r++) col[r] = (col[r] & ~15) | J.mixTo;
+    J.mixT = 0; J.mixList = null; J.busy--; J.sq = 0.9; J.glow = 1; J.sweep = 1; sfx.cork(3); hapt.thunk(); sparkle(J);
+    afterPour({ b: i, mix: -1 });
+  }
+}
 function sparkle(J) {
-  for (let k = 0; k < 14; k++) G.sparks.push({ x: J.x + (Math.random() - 0.5) * CU * G.g, y: J.y - (RU + 4) * G.g, vx: (Math.random() - 0.5) * 140, vy: -60 - Math.random() * 160, life: 1, c: BASE[J.units[0]] });
-  for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.42; G.sparks.push({ star: true, r: 3 + Math.random() * 3, x: J.x, y: J.y - (RU + 8) * G.g, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 1, c: k % 2 ? '#fff6d8' : '#ffd36b' }); }
+  for (let k = 0; k < 14; k++) G.sparks.push({ x: J.x + (Math.random() - 0.5) * CU * G.g, y: J.y - (ruOf(J) + 4) * G.g, vx: (Math.random() - 0.5) * 140, vy: -60 - Math.random() * 160, life: 1, c: BASE[J.units[0]] });
+  for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.42; G.sparks.push({ star: true, r: 3 + Math.random() * 3, x: J.x, y: J.y - (ruOf(J) + 8) * G.g, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 1, c: k % 2 ? '#fff6d8' : '#ffd36b' }); }
 }
 // sand confetti from every jar when the level is sorted
-function confetti() { for (const J of G.jars) { if (!J.units.length) continue; for (let k = 0; k < 10; k++) G.sparks.push({ star: k % 3 === 0, r: 3, x: J.x + (Math.random() - 0.5) * CU * G.g, y: J.y - (RU + 8) * G.g, vx: (Math.random() - 0.5) * 220, vy: -180 - Math.random() * 220, life: 1.2, c: k % 3 === 0 ? '#fff3c4' : BASE[J.units[0]] }); } }
+function confetti() { for (const J of G.jars) { if (!J.units.length) continue; for (let k = 0; k < 10; k++) G.sparks.push({ star: k % 3 === 0, r: 3, x: J.x + (Math.random() - 0.5) * CU * G.g, y: J.y - (ruOf(J) + 8) * G.g, vx: (Math.random() - 0.5) * 220, vy: -180 - Math.random() * 220, life: 1.2, c: k % 3 === 0 ? '#fff3c4' : BASE[J.units[0]] }); } }
 const backOut = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
 const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, lerp = (a, b, k) => a + (b - a) * k;
 
@@ -853,9 +887,12 @@ function drawStream(P, t) {
   for (let k = 0; k < 6; k++) { const f = ((t / 380 + k / 6) % 1), y = top + (bot - top) * f; ctx.fillRect(x0 - 0.3 * g + Math.sin(k * 7 + t / 60) * 0.4 * g, y, Math.max(1, 0.35 * g), Math.max(1, 0.35 * g)); }
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
-function jarShape(c, g, funnel) {
-  // jar outline in local units: mouth centre at (0,0), body down to y = (RU + 6) g
-  const hw = CU / 2 * g + 1.4 * g, bodyTop = (funnel ? 5 : 2) * g, bot = (RU + 6) * g, r = 4 * g, nw = funnel ? 4.5 * g : hw - 1.2 * g;
+function jarShape(c, g, J) {
+  // jar outline in local units: mouth centre at (0,0), body down to y = (ru + 6) g
+  const funnel = J.funnel, hw = CU / 2 * g + 1.4 * g, bodyTop = (funnel ? 5 : 2) * g, bot = (ruOf(J) + 6) * g, r = 4 * g, nw = funnel ? 4.5 * g : hw - 1.2 * g;
+  if (J.bowl) { // a wide mixing bowl: flared lip, round belly
+    const lw = hw + 2.2 * g; c.beginPath(); c.moveTo(-lw, 0); c.bezierCurveTo(-lw, bot * 0.75, -hw * 0.55, bot, 0, bot); c.bezierCurveTo(hw * 0.55, bot, lw, bot * 0.75, lw, 0); c.closePath(); return;
+  }
   c.beginPath(); c.moveTo(-nw, 0); c.lineTo(-nw, bodyTop - (funnel ? 2.5 * g : 0));
   if (funnel) c.quadraticCurveTo(-hw, bodyTop - 1.5 * g, -hw, bodyTop + 2 * g); else c.lineTo(-hw, bodyTop);
   c.lineTo(-hw, bot - r); c.quadraticCurveTo(-hw, bot, -hw + r, bot); c.lineTo(hw - r, bot); c.quadraticCurveTo(hw, bot, hw, bot - r);
@@ -863,16 +900,16 @@ function jarShape(c, g, funnel) {
   c.lineTo(nw, 0);
 }
 function drawJar(J, i, x, y, ang, t) {
-  const g = G.g, sk = skinOf(save.skin), bot = (RU + 6) * g, hw = CU / 2 * g + 1.4 * g;
+  const g = G.g, sk = skinOf(save.skin), RU = ruOf(J), bot = (RU + 6) * g, hw = CU / 2 * g + 1.4 * g;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   // a little squash when a jar lands or gets its lid
   const sq = J.sq || 0; if (sq > 0.001 && Math.abs(ang) < 0.01) { const w = Math.sin(sq * 9) * sq * 0.07; ctx.translate(0, bot); ctx.scale(1 + w, 1 - w); ctx.translate(0, -bot); }
   // back glass: darker at the edges, a touch of the skin's tint
-  jarShape(ctx, g, J.funnel);
+  jarShape(ctx, g, J);
   const bk = ctx.createLinearGradient(-hw, 0, hw, 0); bk.addColorStop(0, 'rgba(60,30,70,.30)'); bk.addColorStop(0.5, 'rgba(255,255,255,.06)'); bk.addColorStop(1, 'rgba(60,30,70,.34)');
   ctx.fillStyle = bk; ctx.fill(); ctx.fillStyle = sk.tint; ctx.fill();
   // sand, kept roughly level while the jar tips
-  ctx.save(); jarShape(ctx, g, J.funnel); ctx.clip();
+  ctx.save(); jarShape(ctx, g, J); ctx.clip();
   // the sand flows inside the tipped jar (a little per frame, so it lags and slides like real sand)
   if (G && G.jars.includes(J) && (Math.abs(ang) > 0.05 || J.sand.loose)) { relax(J.sand, Math.abs(ang) > 0.05 ? 700 : 500, ang); if (Math.abs(ang) > 0.05) J.sand.loose = true; }
   ctx.imageSmoothingEnabled = true;
@@ -882,7 +919,7 @@ function drawJar(J, i, x, y, ang, t) {
     for (let s = 0; s < J.hide; s++) ctx.fillText('?', 0, (RU + 6) * g - (s + 0.5) * RPU * SC * g - 0.4 * g);
   }
   ctx.restore();
-  ctx.save(); jarShape(ctx, g, J.funnel); ctx.clip();
+  ctx.save(); jarShape(ctx, g, J); ctx.clip();
   // glass thickness: shaded walls and a curved base
   const sh = ctx.createLinearGradient(-hw, 0, hw, 0); sh.addColorStop(0, 'rgba(30,14,40,.42)'); sh.addColorStop(0.12, 'rgba(30,14,40,.08)'); sh.addColorStop(0.2, 'rgba(255,255,255,0)'); sh.addColorStop(0.8, 'rgba(255,255,255,0)'); sh.addColorStop(0.9, 'rgba(30,14,40,.12)'); sh.addColorStop(1, 'rgba(30,14,40,.48)');
   ctx.fillStyle = sh; ctx.fillRect(-hw - g, 0, hw * 2 + 2 * g, bot + g);
@@ -893,15 +930,18 @@ function drawJar(J, i, x, y, ang, t) {
   if (gp < 1) { const gx = -hw * 2 + gp * hw * 4; const gl = ctx.createLinearGradient(gx - 5 * g, 0, gx + 5 * g, 0); gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(0.5, 'rgba(255,255,255,.28)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.save(); ctx.transform(1, 0, -0.45, 1, 0, 0); ctx.fillRect(gx - 5 * g, 0, 10 * g, bot); ctx.restore(); }
   ctx.restore();
   // front glass: crisp outline plus a bright reflection down the left side
-  jarShape(ctx, g, J.funnel); ctx.lineWidth = Math.max(1.5, g * 0.75); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
-  jarShape(ctx, g, J.funnel); ctx.lineWidth = Math.max(1, g * 0.3); ctx.strokeStyle = 'rgba(60,30,70,.35)'; ctx.save(); ctx.translate(0.5 * g, 0.4 * g); ctx.stroke(); ctx.restore();
+  jarShape(ctx, g, J); ctx.lineWidth = Math.max(1.5, g * 0.75); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+  jarShape(ctx, g, J); ctx.lineWidth = Math.max(1, g * 0.3); ctx.strokeStyle = 'rgba(60,30,70,.35)'; ctx.save(); ctx.translate(0.5 * g, 0.4 * g); ctx.stroke(); ctx.restore();
   const hl = ctx.createLinearGradient(0, 4 * g, 0, bot - 6 * g); hl.addColorStop(0, 'rgba(255,255,255,.75)'); hl.addColorStop(0.6, 'rgba(255,255,255,.35)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  if (!J.bowl) {
   ctx.fillStyle = hl; rr(ctx, -hw + 1.6 * g, (J.funnel ? 8 : 5) * g, 1.5 * g, (RU - 8) * g, g); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(ctx, -hw + 3.8 * g, (J.funnel ? 9 : 6) * g, 0.6 * g, (RU * 0.45) * g, g); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(ctx, hw - 3 * g, (J.funnel ? 10 : 8) * g, 0.9 * g, (RU - 24) * g, g); ctx.fill();
+  }
   // thick rim lip with its own highlight (hourglass jars are closed glass held in a wooden frame)
   const nw = J.funnel ? 4.5 * g : CU / 2 * g + 0.2 * g;
   if (J.glass) { drawFrame(g, hw, bot); ctx.restore(); return; }
+  if (J.bowl) { const lw = hw + 2.2 * g; ctx.fillStyle = sk.rim; rr(ctx, -lw - 1.2 * g, -1.6 * g, lw * 2 + 2.4 * g, 2.6 * g, 1.3 * g); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.9)'; rr(ctx, -lw, -1.2 * g, lw, 0.6 * g, 0.3 * g); ctx.fill(); ctx.restore(); return; }
   if (J.crust > 0 || J.crumble > 0) drawCrust(J, g, hw);
   ctx.fillStyle = sk.rim; rr(ctx, -nw - 1 * g, -1.5 * g, nw * 2 + 2 * g, 2.4 * g, 1.2 * g); ctx.fill();
   ctx.fillStyle = 'rgba(60,30,70,.25)'; rr(ctx, -nw - 1 * g, 0.2 * g, nw * 2 + 2 * g, 0.7 * g, 0.6 * g); ctx.fill();
@@ -915,7 +955,7 @@ function drawJar(J, i, x, y, ang, t) {
   if (J.glow > 0) { const k = 1 - J.glow; ctx.save(); ctx.translate(x, y + bot / 2); ctx.globalAlpha = J.glow * 0.8; ctx.strokeStyle = '#fff2c4'; ctx.lineWidth = 3 + J.glow * 4; ctx.shadowColor = '#ffd98a'; ctx.shadowBlur = 18; ctx.beginPath(); ctx.ellipse(0, 0, hw * (1 + k * 0.9), bot * 0.62 * (1 + k * 0.5), 0, 0, 7); ctx.stroke(); ctx.restore(); }
   if (G.hint && (G.hint[0] === i || G.hint[1] === i)) {
     const pulse = 0.5 + 0.5 * Math.sin(t / 160);
-    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = `rgba(255,230,120,${0.55 + pulse * 0.45})`; ctx.lineWidth = 4; ctx.shadowColor = '#ffe68a'; ctx.shadowBlur = 12; jarShape(ctx, g, J.funnel); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = `rgba(255,230,120,${0.55 + pulse * 0.45})`; ctx.lineWidth = 4; ctx.shadowColor = '#ffe68a'; ctx.shadowBlur = 12; jarShape(ctx, g, J); ctx.stroke(); ctx.shadowBlur = 0;
     const by = -9 * g - pulse * 2 * g; ctx.fillStyle = '#ffe68a'; ctx.beginPath(); ctx.arc(0, by, 4.2 * g, 0, 7); ctx.fill();
     ctx.fillStyle = '#3a2656'; ctx.font = `900 ${Math.round(5.6 * g)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.hint[0] === i ? '1' : '2', 0, by + 0.3 * g);
     ctx.restore();
@@ -923,10 +963,10 @@ function drawJar(J, i, x, y, ang, t) {
 }
 // a corked jar: a wax seal over the mouth and a ribbon round the neck, both in the colour that opens it
 function drawSeal(J, g, nw, hw) {
-  const k = J.opened ? J.unlockT : 1, c = BASE[J.lock], cl = PAL[J.lock], dk = `rgb(${cl[0][0]},${cl[0][1]},${cl[0][2]})`, bot = (RU + 6) * g;
+  const k = J.opened ? J.unlockT : 1, c = BASE[J.lock], cl = PAL[J.lock], dk = `rgb(${cl[0][0]},${cl[0][1]},${cl[0][2]})`, bot = (ruOf(J) + 6) * g;
   ctx.save(); ctx.globalAlpha = k;
   // a dusky veil while it is shut
-  ctx.save(); jarShape(ctx, g, J.funnel); ctx.clip(); ctx.fillStyle = 'rgba(40,18,52,.28)'; ctx.fillRect(-hw - g, 0, hw * 2 + 2 * g, bot + g); ctx.restore();
+  ctx.save(); jarShape(ctx, g, J); ctx.clip(); ctx.fillStyle = 'rgba(40,18,52,.28)'; ctx.fillRect(-hw - g, 0, hw * 2 + 2 * g, bot + g); ctx.restore();
   // ribbon round the middle, sliding down as it comes loose
   const ry = bot * 0.34 + (1 - k) * 10 * g, rh = 3.4 * g;
   ctx.fillStyle = dk; ctx.fillRect(-hw - 0.4 * g, ry + 0.5 * g, hw * 2 + 0.8 * g, rh);
@@ -949,7 +989,7 @@ function drawSeal(J, g, nw, hw) {
 // sandstone crust: a rough stone cap inside the top of the jar that cracks with each pour, with a count badge
 function drawCrust(J, g, hw) {
   const y0 = 1.8 * g, h = 11 * g, k = J.crust > 0 ? 1 : J.crumble, N = Math.max(1, J.crustN || 3), cracks = N - Math.max(0, J.crust);
-  ctx.save(); jarShape(ctx, g, J.funnel); ctx.clip();
+  ctx.save(); jarShape(ctx, g, J); ctx.clip();
   if (J.crust > 0) {
     const gr = ctx.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, '#d9b48a'); gr.addColorStop(0.6, '#b98a5e'); gr.addColorStop(1, '#8d6342');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(-hw, y0); for (let x = -hw; x <= hw; x += g) ctx.lineTo(x, y0 + h + Math.sin(x * 1.7 / g) * 0.8 * g); ctx.lineTo(hw, y0); ctx.fill();
@@ -977,8 +1017,28 @@ function drawFrame(g, hw, bot) {
   ctx.fillStyle = 'rgba(60,30,20,.35)'; ctx.fillRect(-pw + 1.2 * g, -1 * g, pw * 2 - 2.4 * g, 0.6 * g);
 }
 function drawTwistsOver(J, i, t) {
-  if (!J.glass || J.pose) return;
-  const g = G.g, done = (G.mv || 0) % J.glass, y = J.y - (RU + 6) * g - J.lift * 8 * g - 9 * g;
+  if (J.pose) return;
+  const g = G.g, top = J.y - (ruOf(J) + 6) * g - J.lift * 8 * g;
+  if (J.bowl && G.mix) { // the recipe: a + b = m
+    const y = top - 7 * g, r = 2.6 * g, xs = [-11, -3.5, 4, 11.5].map(v => J.x + v * g);
+    ctx.save(); ctx.fillStyle = 'rgba(40,20,50,.45)'; rr(ctx, xs[0] - 4.6 * g, y - 4.2 * g, xs[3] - xs[0] + 9.2 * g, 8.4 * g, 4.2 * g); ctx.fill();
+    [0, 1, 2].forEach(k => { const c = G.mix[k]; ctx.beginPath(); ctx.arc(k === 0 ? xs[0] : k === 1 ? (xs[1] + xs[2]) / 2 + 0.5 * g : xs[3], y, r, 0, 7); ctx.fillStyle = BASE[c]; ctx.fill(); ctx.lineWidth = Math.max(1, 0.4 * g); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke(); });
+    ctx.fillStyle = '#fff6e6'; ctx.font = `900 ${Math.round(4.4 * g)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('+', (xs[0] + (xs[1] + xs[2]) / 2) / 2 + 0.2 * g, y + 0.2 * g); ctx.fillText('=', ((xs[1] + xs[2]) / 2 + xs[3]) / 2 + 0.3 * g, y + 0.2 * g);
+    ctx.restore();
+  }
+  if (J.grand) { // a golden crown and a name plate
+    const y = top - 9.5 * g, bob = Math.sin(t / 420) * 0.8 * g, gold = ctx.createLinearGradient(0, y - 5 * g, 0, y + 2 * g); gold.addColorStop(0, '#ffe58a'); gold.addColorStop(1, '#d99a1e');
+    ctx.save(); ctx.translate(J.x, y + bob); ctx.fillStyle = gold; ctx.strokeStyle = '#8a5a10'; ctx.lineWidth = Math.max(1, 0.4 * g);
+    ctx.beginPath(); ctx.moveTo(-6 * g, 1.6 * g); ctx.lineTo(-6.5 * g, -4 * g); ctx.lineTo(-3 * g, -1 * g); ctx.lineTo(0, -5.5 * g); ctx.lineTo(3 * g, -1 * g); ctx.lineTo(6.5 * g, -4 * g); ctx.lineTo(6 * g, 1.6 * g); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff6d0'; for (const x of [-6.5, 0, 6.5]) { ctx.beginPath(); ctx.arc(x * g, (x ? -4 : -5.5) * g, 0.9 * g, 0, 7); ctx.fill(); }
+    ctx.restore();
+    const pg = ctx.createLinearGradient(0, J.y + 0.4 * g, 0, J.y + 3.6 * g); pg.addColorStop(0, '#ffe58a'); pg.addColorStop(1, '#c98a12');
+    ctx.fillStyle = pg; rr(ctx, J.x - 10 * g, J.y + 0.3 * g, 20 * g, 3.2 * g, 0.9 * g); ctx.fill(); ctx.strokeStyle = 'rgba(110,70,10,.7)'; ctx.lineWidth = Math.max(1, 0.3 * g); ctx.stroke();
+    ctx.fillStyle = '#5a3a0a'; ctx.font = `900 ${Math.round(2.3 * g)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('GRAND JAR', J.x, J.y + 2 * g);
+  }
+  if (!J.glass) return;
+  const done = (G.mv || 0) % J.glass, y = top - 9 * g;
   for (let q = 0; q < J.glass; q++) { const x = J.x + (q - (J.glass - 1) / 2) * 4.6 * g; ctx.beginPath(); ctx.arc(x, y, 1.7 * g, 0, 7); ctx.fillStyle = q < done ? '#ffd36b' : 'rgba(255,244,226,.35)'; ctx.fill(); ctx.lineWidth = Math.max(1, 0.35 * g); ctx.strokeStyle = 'rgba(60,30,40,.5)'; ctx.stroke(); }
 }
 function drawLid(kind, nw, g, dy, J) {
@@ -1023,15 +1083,20 @@ function frame(t) {
       if (J.sweep > 0) J.sweep = Math.max(0, J.sweep - dt * 1.7);
       if (J.unlockT > 0) J.unlockT = Math.max(0, J.unlockT - dt * 1.4);
       if (J.crumble > 0) J.crumble = Math.max(0, J.crumble - dt * 1.3);
-      if (J.flip > 0) { J.flip += dt * 1.7; if (J.flip >= 1) { J.flip = 0; J.busy--; J.hide = 0; J.sand = newJarSand(J.units); J.sq = 0.9; sfx.land(); hapt.tick(); const st = stateOf(); if (!G.pours.length && !G.won && SJ.solved(st)) afterPour({ b: G.jars.indexOf(J) }); } }
+      if (J.flip > 0) { J.flip += dt * 1.7; if (J.flip >= 1) { J.flip = 0; J.busy--; J.hide = 0; J.sand = newJarSand(J.units, J.cap); J.sq = 0.9; sfx.land(); hapt.tick(); const st = stateOf(); if (!G.pours.length && !G.won && SJ.solved(st)) afterPour({ b: G.jars.indexOf(J) }); } }
       if (J.jump > 0) J.jump = Math.max(0, J.jump - dt * 2.8);
+      if (J.mixT > 0) stepMix(J, i, dt);
       const hop = G.hopT !== undefined ? Math.max(0, Math.sin(Math.min(Math.PI, Math.max(0, G.hopT - i * 0.07) * 9))) * 9 * g : 0;
+      if (!J.pose && J.grand) { // a warm golden glow behind the Grand Jar
+        const cy = J.y - ruOf(J) * g * 0.5, rad = ruOf(J) * g * 0.75, gl = ctx.createRadialGradient(J.x, cy, 0, J.x, cy, rad), pz = 0.75 + 0.25 * Math.sin(t / 500);
+        gl.addColorStop(0, `rgba(255,214,110,${0.38 * pz})`); gl.addColorStop(1, 'rgba(255,214,110,0)'); ctx.fillStyle = gl; ctx.fillRect(J.x - rad, cy - rad, rad * 2, rad * 2);
+      }
       if (!J.pose) {
         ctx.fillStyle = `rgba(30,10,25,${0.28 - Math.min(0.18, J.lift * 0.1)})`; ctx.beginPath(); ctx.ellipse(J.x, J.y - 0.1 * g, (CU / 2 + 1) * g * (1 - J.lift * 0.08), 1.5 * g, 0, 0, 7); ctx.fill();
         const wob = J.lift > 0.3 ? Math.sin(t / 260 + i) * 0.025 * J.lift : 0;
         const jmp = J.jump > 0 ? Math.sin((1 - J.jump) * Math.PI) * 7 * g : 0;
-        if (J.flip > 0) { const e = ease(Math.min(1, J.flip)), cy = J.y - (RU + 6) * g / 2 - Math.sin(e * Math.PI) * 10 * g; ctx.save(); ctx.translate(J.x, cy); ctx.rotate(e * Math.PI); ctx.translate(-J.x, -cy); }
-        drawJar(J, i, J.x + Math.sin(J.shake * 30) * J.shake * 4, J.y - (RU + 6) * g - J.lift * 8 * g - hop - jmp, wob + (J.jump > 0 ? Math.sin((1 - J.jump) * Math.PI * 2) * 0.05 : 0), t);
+        if (J.flip > 0) { const e = ease(Math.min(1, J.flip)), cy = J.y - (ruOf(J) + 6) * g / 2 - Math.sin(e * Math.PI) * 10 * g; ctx.save(); ctx.translate(J.x, cy); ctx.rotate(e * Math.PI); ctx.translate(-J.x, -cy); }
+        drawJar(J, i, J.x + Math.sin(J.shake * 30) * J.shake * 4, J.y - (ruOf(J) + 6) * g - J.lift * 8 * g - hop - jmp, wob + (J.mixT > 0 ? Math.sin(t / 55) * 0.075 * (1 - Math.min(1, J.mixT)) : 0) + (J.jump > 0 ? Math.sin((1 - J.jump) * Math.PI * 2) * 0.05 : 0), t);
         if (J.flip > 0) ctx.restore();
         drawTwistsOver(J, i, t);
       }
@@ -1079,6 +1144,9 @@ const TIPS = {
   wet: ['Wet sand', 'Dark, shiny sand is wet. It sticks together and only pours if the whole clump fits.'],
   lock: ['Corked jar', 'This jar is sealed. Finish a jar in the colour of its ribbon to open it.'],
   crust: ['Sandstone crust', 'A hard crust caps this jar. Every pour anywhere cracks it a little until it breaks.'],
+  size: ['Big and small jars', 'Big jars hold 5 scoops and small jars hold 3. A finished jar still needs 4 of one colour.'],
+  mix: ['Mixing bowl', 'Pour one scoop of each colour shown into the bowl and they swirl into the new colour. You need it to finish!'],
+  grand: ['The Grand Jar', 'The Grand Jar holds 6 gold scoops. It opens once every other colour is finished, so fill it last.'],
   glass: ['Hourglass jar', 'Every 4 pours the hourglass flips over and its sand turns upside down. The dots count the pours.'],
 };
 let tipQueue = [];
@@ -1090,6 +1158,9 @@ function showTipsFor(st) {
   if (st.lock && st.lock.some(c => c >= 0) && !save.seen.lock) tipQueue.push('lock');
   if (st.crust && st.crust.some(Boolean) && !save.seen.crust) tipQueue.push('crust');
   if (st.glass && st.glass.some(Boolean) && !save.seen.glass) tipQueue.push('glass');
+  if (st.caps && st.caps.some((c, i) => c !== CAP && i !== st.bowl && !(st.grand && st.grand[0] === i)) && !save.seen.size) tipQueue.push('size');
+  if (st.mix && !save.seen.mix) tipQueue.push('mix');
+  if (st.grand && !save.seen.grand) tipQueue.push('grand');
   nextTip();
 }
 function nextTip() {
@@ -1098,15 +1169,16 @@ function nextTip() {
   $('#tipTitle').textContent = TIPS[k][0]; $('#tipText').textContent = TIPS[k][1];
   const c = $('#tipCv').getContext('2d'); c.clearRect(0, 0, 240, 200);
   const keepW = G.wet; if (k === 'wet') G.wet = [11];
-  const u = k === 'hidden' ? [0, 3, 6, 2] : k === 'wet' ? [7, 2, 11, 11] : [7, 1, 1, 9];
-  const fake = { units: u, funnel: k === 'funnel', cap: CAP, sand: newJarSand(u), hide: k === 'hidden' ? 3 : 0, cork: 0, lock: k === 'lock' ? 2 : -1, crust: k === 'crust' ? 3 : 0, crustN: 3, glass: k === 'glass' ? 4 : 0 };
-  const keep = G.g; G.g = 3.6; withCtx(c, () => drawJar(fake, -9, 120, k === 'glass' || k === 'lock' ? 30 : 22, 0, 0)); G.g = keep; G.wet = keepW;
+  const u = k === 'hidden' ? [0, 3, 6, 2] : k === 'wet' ? [7, 2, 11, 11] : k === 'size' ? [7, 1, 1, 9, 6] : k === 'mix' ? [2, 7] : k === 'grand' ? [2, 2, 2, 2, 2, 2] : [7, 1, 1, 9];
+  const cap = k === 'size' ? 5 : k === 'mix' ? 2 : k === 'grand' ? 6 : CAP, keepG = G.g;
+  const fake = { units: u, funnel: k === 'funnel', cap, bowl: k === 'mix', sand: newJarSand(u, cap), hide: k === 'hidden' ? 3 : 0, cork: 0, lock: k === 'lock' ? 2 : -1, crust: k === 'crust' ? 3 : 0, crustN: 3, glass: k === 'glass' ? 4 : 0 };
+  const keep = G.g; G.g = k === 'grand' ? 2.6 : k === 'size' ? 3 : 3.6; withCtx(c, () => drawJar(fake, -9, 120, k === 'glass' || k === 'lock' ? 30 : k === 'mix' ? 70 : 22, 0, 0)); G.g = keep; G.wet = keepW;
   $('#tip').hidden = false;
 }
 $('#tipOk').onclick = () => { $('#tip').hidden = true; nextTip(); };
 
 /* ---------- tools ---------- */
-function snapshotOK() { return G && !G.pours.length && !G.won; }
+function snapshotOK() { return G && !G.pours.length && !G.won && !G.jars.some(J => J.busy); }
 $('#undoBtn').onclick = () => {
   if (!snapshotOK()) return;
   if (!G.hist.length) { toast('Nothing to undo yet'); return; }
@@ -1115,11 +1187,12 @@ $('#undoBtn').onclick = () => {
 };
 function doUndo() {
   const h = G.hist.pop(); if (!h) return;
-  G.jars.forEach((J, i) => { J.units = h.units[i] || []; J.hide = h.hide[i] || 0; J.sand.dirty = true; if (!(J.units.length === J.cap && SJ.topRun(J.units) === J.cap)) J.cork = 0; });
+  G.jars.forEach((J, i) => { J.units = h.units[i] || []; J.hide = h.hide[i] || 0; J.sand.dirty = true; });
+  { const s0 = stateOf(); G.jars.forEach((J, i) => { if (!(J.units.length && SJ.isDone(s0, i))) J.cork = 0; }); }
   G.jars[h.a].sand.cols = h.sa.map(c => c.slice()); G.jars[h.a].sand.dirty = true;
   G.jars[h.b].sand.cols = h.sb.map(c => c.slice()); G.jars[h.b].sand.dirty = true;
   G.mv = h.mv || 0; const st = stateOf();
-  G.jars.forEach((J, i) => { J.crust = h.crust ? h.crust[i] || 0 : 0; J.crumble = 0; J.flipPending = false; if (J.glass) J.sand = newJarSand(J.units); if (J.lock >= 0) { J.opened = !SJ.locked(st, i); J.unlockT = 0; } });
+  G.jars.forEach((J, i) => { J.crust = h.crust ? h.crust[i] || 0 : 0; J.crumble = 0; J.flipPending = false; if (J.glass) J.sand = newJarSand(J.units, J.cap); if (J.lock >= 0) { J.opened = !SJ.locked(st, i); J.unlockT = 0; } });
   G.sel = -1; G.hint = null; sfx.drop();
 }
 $('#restartBtn').onclick = () => { if (!G || G.won) return; startLevel(G.n, G.daily); };
@@ -1131,7 +1204,7 @@ $('#hintBtn').onclick = () => {
   if (!sol.moves.length) return;
   offer('hint', sol.moves[0]);
 };
-function addJar() { G.extra = true; G.jars.push({ units: [], funnel: false, cap: CAP, sand: newJarSand([]), hide: 0, lift: 0, busy: 0, cork: 0, shake: 0, x: 0, y: 0, pose: null }); layout(); updateHud(); sfx.layer(); }
+function addJar() { G.extra = true; G.jars.push({ units: [], funnel: false, cap: CAP, lock: -1, sand: newJarSand([]), hide: 0, lift: 0, busy: 0, cork: 0, shake: 0, x: 0, y: 0, pose: null }); layout(); updateHud(); sfx.layer(); }
 const OFFERS = {
   undo: ['More undos', 'Five more undos for this level.', 40, () => { G.undos += 5; updateHud(); }],
   jar: ['Add a jar', 'An extra empty jar for this level.', 100, () => addJar()],
