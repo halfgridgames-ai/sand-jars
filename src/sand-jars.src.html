@@ -417,23 +417,35 @@ const sfx = {
   land() { if (!audio()) return; play('drop', 0.28, vary(0.08)); },
   drop() { if (!audio()) return; if (!play('drop', 0.5, vary())) tone(380, AC.currentTime, 0.08, 'sine', 0.1, 300); },
   nope() { if (!audio()) return; if (!play('nope', 0.7, vary(0.05))) { const t = AC.currentTime; tone(170, t, 0.12, 'triangle', 0.12, 140); } },
-  // the pour sound starts when sand actually leaves the jar, plays one clean stretch of the take (no loop seam) and fades with the stream
-  pour(dur, at = 0) {
+  // the pour sound follows the stream: swells in, holds, thins to a crackly trickle; a quieter hiss where it lands
+  pour(dur, at = 0, wet = false, n = 1) {
     if (!audio()) return;
-    const b = BUF.pour;
-    if (b) {
-      const t = AC.currentTime + at, s = AC.createBufferSource(), g = AC.createGain(), len = dur + 0.25;
-      s.buffer = b; s.playbackRate.value = vary(0.05); s.connect(g); g.connect(master);
-      const off = Math.random() * Math.max(0, b.duration - len - 0.1);
-      if (len > b.duration - 0.1) s.loop = true;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.05); g.gain.setValueAtTime(0.9, t + Math.max(0.06, dur - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.22);
-      s.start(t, off); s.stop(t + dur + 0.3); return;
+    const t = AC.currentTime + at;
+    if (wet) { // wet sand drops in clumps: one soft thud per clump
+      const clumps = Math.max(2, n * 3);
+      for (let k = 0; k < clumps; k++) { const tk = at + 0.12 + (k / clumps) * dur; if (!play('drop', 0.42, 0.62 * vary(0.1), tk)) tone(150, AC.currentTime + tk, 0.1, 'sine', 0.16, 90); }
+      return;
     }
-    const t = AC.currentTime + at, s = AC.createBufferSource(); s.buffer = crackle; s.loop = true;
-    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2800; bp.Q.value = 0.7; const g = AC.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.12);
+    const b = BUF.pour, env = (g, peak) => {
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak * 0.45, t + dur * 0.1); g.gain.linearRampToValueAtTime(peak, t + dur * 0.24);
+      g.gain.setValueAtTime(peak, t + dur * 0.62); g.gain.linearRampToValueAtTime(peak * 0.35, t + dur * 0.95); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.2);
+    };
+    if (b) {
+      const len = dur + 0.3, mk = (vol, rate, filt) => {
+        const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; if (len > b.duration - 0.1) s.loop = true;
+        const r0 = rate * vary(0.04); s.playbackRate.setValueAtTime(r0 * 0.93, t); s.playbackRate.linearRampToValueAtTime(r0 * 1.04, t + dur * 0.35); s.playbackRate.linearRampToValueAtTime(r0 * 0.96, t + dur);
+        let node = s; if (filt) { const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = filt; s.connect(f); node = f; }
+        node.connect(g); g.connect(master); env(g, vol);
+        s.start(t, Math.random() * Math.max(0, b.duration - len - 0.1)); s.stop(t + dur + 0.35);
+      };
+      mk(0.85, 1, 0); mk(0.22, 1.35, 3200); return;
+    }
+    const s = AC.createBufferSource(); s.buffer = crackle; s.loop = true;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2800; bp.Q.value = 0.7; const g = AC.createGain(); env(g, 0.9);
     s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.3);
   },
+  // finishing jars on back-to-back pours climbs a pentatonic scale
+  combo(k) { if (!audio()) return; const f = [523, 587, 659, 784, 880, 1046, 1175, 1318][Math.min(7, k)]; pluck(f, AC.currentTime + 0.05, 0.13); },
   cork(k = 0) { if (!audio()) return; if (play('cork', 0.9, vary(0.05))) { play('spark', 0.28, 1 + k * 0.06, 0.05); return; } const t = AC.currentTime; tone(900, t, 0.06, 'sine', 0.25, 260); pluck(1046, t + 0.06, 0.12); },
   win() { if (!audio()) return; if (play('win', 0.75)) { play('spark', 0.35, 1, 0.25); return; } const t = AC.currentTime; [523, 659, 784, 1046, 1318].forEach((f, i) => pluck(f, t + i * 0.09, 0.16)); },
   coin() { if (!audio()) return; if (!play('coin', 0.6, vary(0.04))) { const t = AC.currentTime; tone(1318, t, 0.08, 'triangle', 0.12); tone(1760, t + 0.07, 0.14, 'triangle', 0.12); } },
@@ -442,6 +454,12 @@ const sfx = {
 // every button gets a soft wooden tap
 document.addEventListener('pointerdown', e => { if (e.target.closest('button')) sfx.tap(); }, true);
 function buzz(ms) { if (save.vibe && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+const hapt = {
+  native() { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.Haptics; } catch (e) { return null; } },
+  tick() { if (!save.vibe) return; const h = this.native(); if (h) h.impact({ style: 'LIGHT' }).catch(() => {}); else buzz(4); },
+  thunk() { if (!save.vibe) return; const h = this.native(); if (h) h.impact({ style: 'MEDIUM' }).catch(() => {}); else buzz(16); },
+  win() { if (!save.vibe) return; const h = this.native(); if (h) { h.impact({ style: 'MEDIUM' }).catch(() => {}); setTimeout(() => h.impact({ style: 'LIGHT' }).catch(() => {}), 110); setTimeout(() => h.impact({ style: 'HEAVY' }).catch(() => {}), 230); } else buzz([20, 60, 14, 50, 34]); },
+};
 
 /* ---------- scene geometry ---------- */
 const cv = $('#cv'); let ctx = cv.getContext('2d');
@@ -480,14 +498,17 @@ let G = null;   // current level state
 function newJarSand(units) {
   // columns of grains; each grain packs colour, shade and scoop slot
   const cols = Array.from({ length: COLS }, () => []);
-  const J = { cols, img: null, cv: null, dirty: true };
-  units.forEach((c, slot) => { const r = Math.random; const centre = 8 + r() * (COLS - 16); for (let i = 0; i < PER_UNIT; i++) addGrain(J, Math.max(0, Math.min(COLS - 1, Math.round(centre + (r() - 0.5) * 26))), c, slot); });
-  return J;
+  // per-column stickiness: wet sand holds lumpy shoulders instead of a perfect cone
+  const coh = []; { let v = Math.random(); for (let x = 0; x < COLS; x++) { v = 0.75 * v + 0.25 * Math.random(); coh.push(v); } }
+  const J = { cols, coh, img: null, cv: null, dirty: true };
+  units.forEach((c, slot) => { const r = Math.random; const centre = 8 + r() * (COLS - 16); for (let i = 0; i < PER_UNIT; i++) addGrain(J, Math.max(0, Math.min(COLS - 1, Math.round(centre + (r() - 0.5) * 26))), c, slot, undefined, isWet(c) ? 2 : 90); for (let k = 0; k < 80 && relax(J, 4000); k++); });
+  J.loose = false; return J;
 }
 function grain(c, slot) { return c | (Math.floor(Math.random() * 4) << 4) | (slot << 6); }
-function addGrain(J, col, c, slot, packed) {
+function addGrain(J, col, c, slot, packed, slide = 90) {
   const cols = J.cols; let x = col; const step = isWet(c) ? 3 : 1;
-  for (let guard = 0; guard < 90; guard++) {
+  if (slide < 90) J.loose = true;
+  for (let guard = 0; guard < slide; guard++) {
     const h = cols[x].length - step + 1, l = x > 0 ? cols[x - 1].length : 1e9, r = x < COLS - 1 ? cols[x + 1].length : 1e9;
     const lower = []; if (l < h) lower.push(x - 1); if (r < h) lower.push(x + 1);
     if (!lower.length) { if ((l === h || r === h) && Math.random() < 0.35) { const opts = []; if (l === h) opts.push(x - 1); if (r === h) opts.push(x + 1); x = opts[Math.floor(Math.random() * opts.length)]; continue; } break; }
@@ -506,6 +527,38 @@ function takeGrain(J, slot) {
     if (best < 0) return null;
   } else g = cols[best].pop();
   slump(J, best); J.dirty = true; return { g, x: best };
+}
+// avalanches: a grain on top of a column slides to a neighbour when the slope beats the sand's resting angle.
+// `ang` is how far the jar is tipped: tipping makes one side downhill, so the heap slumps toward the lip and keeps a slant when set down.
+const REPOSE = 0.6, REPOSE_WET = 1.13;   // about 34 and 65 degrees
+function relax(J, budget, ang = 0) {
+  // a grain moves from column x to x + k*dir when the drop beats the resting slope; deterministic, so heaps come to rest.
+  // shallow slopes look three columns ahead (a 2-in-3 drop is about 34 degrees); tipping the jar lowers the limit on the downhill side
+  const cols = J.cols, coh = J.coh || []; let moved = 0;
+  const lim = a => Math.tan(Math.max(-1.45, Math.min(1.45, a)));
+  const dryT = [lim(REPOSE + ang), lim(REPOSE - ang)];   // [to the left, to the right]
+  for (let pass = 0; pass < 12 && moved < budget; pass++) {
+    const sweep = (pass + (Math.random() < 0.5 ? 1 : 0)) % 2 ? 1 : -1; let any = 0;
+    for (let k = 0; k < COLS && moved < budget; k++) {
+      const x = sweep > 0 ? k : COLS - 1 - k, h = cols[x].length; if (!h) continue;
+      if (J.only && !J.only.has(cols[x][h - 1] >> 6)) continue;   // mid-pour only the sand that is leaving slides, so nothing gets buried
+      let T = dryT; if (isWet(cols[x][h - 1] & 15)) { const rw = REPOSE_WET - 0.3 + 0.6 * (coh[x] || 0.5); T = [lim(rw + ang), lim(rw - ang)]; }
+      let best = -1, bestDrop = -1e9;
+      for (let side = 0; side < 2; side++) {
+        const dir = side ? 1 : -1, t = T[side];
+        let span = t < 0.85 ? 3 : 1, to = x + dir * span;
+        if (to < 0 || to >= COLS) { span = 1; to = x + dir; } if (to < 0 || to >= COLS) continue;
+        const h2 = cols[to].length; if (h2 >= ROWS) continue;
+        const drop = h - h2 - 1;
+        if (drop >= span * t + 0.25 && (t < 0 || h - h2 >= 2) && drop - span * t > bestDrop) { bestDrop = drop - span * t; best = to; }
+      }
+      if (best < 0) continue;
+      cols[best].push(cols[x].pop()); moved++; any++;
+    }
+    if (!any) break;
+  }
+  if (moved) J.soft = true; else if (!ang) J.loose = false;
+  return moved;
 }
 function slump(J, x) {
   const cols = J.cols;
@@ -526,24 +579,36 @@ const isWet = c => !!(G && G.wet && G.wet.includes(c));
 function jarImage(J, hide) {
   const cell = Math.max(2, Math.min(6, Math.round((G ? G.g : 3) * SC * DPR)));
   if (!J.cv || J.cell !== cell) { J.cv = document.createElement('canvas'); J.cv.width = COLS * cell; J.cv.height = ROWS * cell; J.cx = J.cv.getContext('2d'); J.cell = cell; J.dirty = true; J.id = null; }
+  // slides alone redraw every other frame; grains arriving or leaving redraw at once
+  if (!J.dirty && J.soft && FRAME_NO - (J.drawnAt || 0) >= 2) J.dirty = true;
   if (!J.dirty) return J.cv;
+  J.soft = false; J.drawnAt = FRAME_NO;
   const Wd = J.cv.width, Hd = J.cv.height;
   if (!J.id) J.id = J.cx.createImageData(Wd, Hd);
   const d = J.id.data; d.fill(0);
-  const cols = J.cols, hts = cols.map(c => Math.min(c.length, ROWS));
+  const cols = J.cols, src = cols.map(c => Math.min(c.length, ROWS));
+  const hts = src, near = null;
+  const wetTop = hts.map((h, x) => h > 0 && isWet(cols[x][h - 1] & 15)), coh = J.coh || [];
+  const lump = hts.map((h, x) => ((coh[x] || 0.5) - 0.5) * 7 + Math.sin(x * 1.7 + (coh[(x + 7) % COLS] || 0) * 9) * 1.1);
   let maxH = 0; for (const h of hts) maxH = Math.max(maxH, h);
   if (maxH) {
-    const yStart = Math.max(0, Hd - Math.ceil((maxH + 1.5) * cell));
-    for (let py = yStart; py < Hd; py++) {
-      const fy = (Hd - py - 0.5) / cell, depth = py / Hd, dk = depth > 0.55 ? 1 - 0.24 * (depth - 0.55) / 0.45 : 1;
-      for (let px = 0; px < Wd; px++) {
-        const fx = (px + 0.5) / cell - 0.5, x0 = fx < 0 ? 0 : Math.min(COLS - 1, Math.floor(fx)), x1 = Math.min(COLS - 1, x0 + 1), tx = Math.max(0, Math.min(1, fx - x0));
-        const n = hsh(px, py), surf = hts[x0] + (hts[x1] - hts[x0]) * tx + (((n >>> 24) & 63) / 63 - 0.5) * 0.5;
+    // column by column, only down from each column's own surface, so a tall slanted heap costs no more than its sand
+    const yStart = Math.max(0, Hd - Math.ceil((maxH + 6) * cell));
+    for (let px = 0; px < Wd; px++) {
+      const fx = (px + 0.5) / cell - 0.5, x0 = fx < 0 ? 0 : Math.min(COLS - 1, Math.floor(fx)), x1 = Math.min(COLS - 1, x0 + 1), tx = Math.max(0, Math.min(1, fx - x0));
+      const topH = Math.max(hts[x0], hts[x1]) + (wetTop[x0] ? Math.max(0, lump[x0], lump[x1]) : 0) + 1;
+      if (topH <= 1) continue;
+      for (let py = Math.max(yStart, Hd - Math.ceil(topH * cell)); py < Hd; py++) {
+        const fy = (Hd - py - 0.5) / cell, depth = py / Hd, dk = depth > 0.55 ? 1 - 0.24 * (depth - 0.55) / 0.45 : 1;
+        const n = hsh(px, py); let surf = hts[x0] + (hts[x1] - hts[x0]) * tx + (((n >>> 24) & 63) / 63 - 0.5) * 0.5;
+        if (wetTop[x0]) surf += lump[x0] + (lump[x1] - lump[x0]) * tx;   // wet sand keeps a lumpy, clotted edge
         if (fy > surf) continue;
         let cx = Math.round(fx + ((n & 255) / 255 - 0.5) * 1.1); cx = cx < 0 ? 0 : cx >= COLS ? COLS - 1 : cx;
         if (!hts[cx]) cx = hts[x0] ? x0 : x1; if (!hts[cx]) continue;
         let ry = Math.floor(fy + (((n >>> 8) & 255) / 255 - 0.5) * 0.9); ry = ry < 0 ? 0 : ry >= hts[cx] ? hts[cx] - 1 : ry;
-        const v = cols[cx][ry], k = v & 15, hid = (v >> 6) < hide, wet = !hid && isWet(k);
+        let sx = cx;
+        if (near) { sx = near[cx]; if (!src[sx]) continue; ry = Math.min(src[sx] - 1, Math.floor(ry * src[sx] / hts[cx])); }
+        const v = cols[sx][ry], k = v & 15, hid = (v >> 6) < hide, wet = !hid && isWet(k);
         const ps = ((n >>> 12) ^ (n >>> 20)) & 3, base = hid ? MYST[ps] : PAL[k][wet ? Math.min(1, ps) : ps];
         // fine grain noise, a few bright and dark specks, light on the surface
         const q = (n >>> 16) & 255;
@@ -656,10 +721,14 @@ function pour(a, b, record = true) {
   // the animation: lift, fly over the target, tilt, stream, return
   const P = { a, b, n, c, wet: isWet(c), slots: [], tslots: [], t: 0, phase: 0, emitted: 0, landed: 0, total: n * PER_UNIT, side: B.x >= A.x ? 1 : -1 };
   for (let k = 0; k < n; k++) { P.slots.push(from - 1 - k); P.tslots.push(to + k); }
-  A.busy++; B.busy++; G.pours.push(P);
-  P.dur = 0.18 + n * 0.3; sfx.pour((P.dur + 0.1) / TEST.speed, 0.34 / TEST.speed);
+  A.busy++; B.busy++; G.pours.push(P); A.sand.only = new Set(P.slots);
+  P.dur = (P.wet ? 0.4 : 0.32) + n * 0.2; sfx.pour(P.dur / TEST.speed, 0.36 / TEST.speed, P.wet, n);
 }
 const GRAV = 2400;
+// how fast sand leaves the jar over the pour (0..1 of its time): a swell, a steady flow, then a thinning trickle
+const FLOW = u => u < 0.16 ? 0.12 + 0.88 * (1 - Math.pow(1 - u / 0.16, 2)) : u < 0.62 ? 1 : 1 - 0.8 * Math.pow((u - 0.62) / 0.38, 0.8);
+const FLOWSUM = (() => { const a = [0]; for (let i = 1; i <= 200; i++) a.push(a[i - 1] + FLOW((i - 0.5) / 200)); return a.map(v => v / a[200]); })();
+const flowDone = u => { if (u <= 0) return 0; if (u >= 1) return 1; const f = u * 200, i = Math.floor(f); return FLOWSUM[i] + (FLOWSUM[i + 1] - FLOWSUM[i]) * (f - i); };
 function stepPours(dt) {
   const g = G.g;
   for (const P of G.pours) {
@@ -675,23 +744,27 @@ function stepPours(dt) {
       const fill = A.units.length / CAP; const ang = (1.45 - fill * 0.35) * P.side;
       const k = ease(Math.min(1, P.t / tilt)); A.pose = { x: tx, y: ty, ang: lerp(0.3 * P.side, ang, k) }; P.ang = ang;
       if (P.t >= tilt) { P.phase = 2; P.t = 0; }
-    } else if (P.phase === 2) { // stream
-      A.pose = { x: tx, y: ty, ang: P.ang + Math.sin(P.t * 30) * 0.01 };
-      let want = Math.min(P.total, Math.floor(P.t / P.dur * P.total)); if (P.wet && want < P.total) want = Math.floor(want / 256) * 256;
+    } else if (P.phase === 2) { // stream: the jar tips a little further as it empties, like a real pour
+      const u = Math.min(1, P.t / P.dur), done = flowDone(u);
+      P.rate = FLOW(u); P.angNow = P.ang + 0.22 * P.side * done;
+      A.pose = { x: tx, y: ty, ang: P.angNow + Math.sin(P.t * 30) * 0.008 * P.rate };
+      if (!P.wet) { P.tk = (P.tk || 0) + dt * 22 * P.rate; if (P.tk >= 1) { P.tk -= 1; hapt.tick(); } }
+      let want = Math.min(P.total, Math.floor(done * P.total)); if (P.wet && want < P.total) want = Math.floor(want / 256) * 256;
       while (P.emitted < want) {
         const k = Math.floor(P.emitted / PER_UNIT), got = takeGrain(A.sand, P.slots[k]);
         const gpacked = got ? got.g : grain(P.c, P.slots[k]);
-        if (P.wet && P.emitted % 256 === 0) P.clump = [(Math.random() - 0.5) * 20, Math.random() * 40];
-        G.parts.push(P.wet ? { x: tx + (Math.random() - 0.5) * 3.2 * g, y: ty + Math.random() * 3.5 * g, vx: P.clump[0], vy: 60 + P.clump[1], g: gpacked, slot: P.tslots[k], jar: P.b, P } : { x: tx + (Math.random() - 0.5) * 2.6 * g, y: ty + Math.random() * 2 * g, vx: (Math.random() - 0.5) * 30 * g / 4 - P.side * 8, vy: 40 + Math.random() * 80, g: gpacked, slot: P.tslots[k], jar: P.b, P });
+        if (P.wet && P.emitted % 256 === 0) { P.clump = [(Math.random() - 0.5) * 70 - P.side * 10, Math.random() * 50]; if (P.emitted % 768 === 0) hapt.tick(); }
+        const ca = Math.random() * 6.283, cr = Math.sqrt(Math.random()) * 2.3 * g;
+        G.parts.push(P.wet ? { x: tx + Math.cos(ca) * cr, y: ty + Math.sin(ca) * cr * 0.85, vx: P.clump[0] + (Math.random() - 0.5) * 6, vy: 60 + P.clump[1], g: gpacked, slot: P.tslots[k], jar: P.b, P } : { x: tx + (Math.random() - 0.5) * 2.6 * g, y: ty + Math.random() * 2 * g, vx: (Math.random() - 0.5) * 30 * g / 4 - P.side * 8, vy: 40 + Math.random() * 80, g: gpacked, slot: P.tslots[k], jar: P.b, P });
         P.emitted++;
       }
       if (P.emitted >= P.total) { P.phase = 3; P.t = 0; }
     } else if (P.phase === 3) { // tilt back once the stream has left
-      const k = ease(Math.min(1, P.t / tilt)); A.pose = { x: tx, y: ty, ang: P.ang * (1 - k) };
+      const k = ease(Math.min(1, P.t / tilt)); A.pose = { x: tx, y: ty, ang: (P.angNow || P.ang) * (1 - k) };
       if (P.t >= tilt) { P.phase = 4; P.t = 0; }
     } else if (P.phase === 4) { // fly home
       const k = ease(Math.min(1, P.t / fly)); A.pose = { x: lerp(tx, A.x, k), y: lerp(ty, A.y - (RU + 6) * g, k) - Math.sin(k * Math.PI) * 8 * g, ang: Math.sin(k * Math.PI) * -0.12 * P.side };
-      if (P.t >= fly) { P.phase = 5; A.pose = null; A.busy--; A.lift = 0; A.lv = 0; A.sq = 0.6; sfx.land(); }
+      if (P.t >= fly) { P.phase = 5; A.sand.only = null; A.sand.loose = true; A.pose = null; A.busy--; A.lift = 0; A.lv = 0; A.sq = 0.6; sfx.land(); }
     }
   }
   // falling grains
@@ -699,8 +772,14 @@ function stepPours(dt) {
     const p = G.parts[i]; p.vy += GRAV * dt * (g / 4); p.x += p.vx * dt; p.y += p.vy * dt;
     const B = G.jars[p.jar], col = Math.max(0, Math.min(COLS - 1, Math.floor((p.x - (B.x - CU * g / 2)) / (g * SC))));
     const surf = B.y - B.sand.cols[col].length * g * SC;
-    if (p.y >= surf) { addGrain(B.sand, col, p.g & 15, p.slot, p.g); G.parts.splice(i, 1); p.P.landed++; if (Math.random() < 0.035 && G.puffs.length < 40) G.puffs.push({ x: p.x, y: surf, vx: (Math.random() - 0.5) * 30, life: 1, c: RGB[p.g & 15][3] }); }
+    if (p.y >= surf) {
+      // a few dry grains skip off the heap before they settle
+      if (!p.b && !p.P.wet && p.vy > 260 && Math.random() < 0.1) { p.b = 1; p.y = surf - 0.5; p.vy = -p.vy * (0.16 + Math.random() * 0.12); p.vx = (Math.random() - 0.5) * 34 * g; continue; }
+      addGrain(B.sand, col, p.g & 15, p.slot, p.g, p.P.wet ? 1 : 6); G.parts.splice(i, 1); p.P.landed++;
+      if (Math.random() < (p.P.wet ? 0.004 : 0.03) && G.puffs.length < 50) G.puffs.push({ x: p.x, y: surf, vx: (Math.random() - 0.5) * 36, life: 1, c: RGB[p.g & 15][3] });
+    }
   }
+  // let fresh heaps flow down into place
   for (let i = G.pours.length - 1; i >= 0; i--) {
     const P = G.pours[i];
     if (P.phase === 5 && P.landed >= P.total) { G.pours.splice(i, 1); const B = G.jars[P.b]; B.busy--; B.sq = Math.max(B.sq || 0, 0.35); afterPour(P); }
@@ -708,7 +787,7 @@ function stepPours(dt) {
 }
 function afterPour(P) {
   const B = G.jars[P.b];
-  if (B.units.length === B.cap && SJ.topRun(B.units) === B.cap && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); buzz(18); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; sparkle(B); } }, 260); }
+  if (B.units.length === B.cap && SJ.topRun(B.units) === B.cap && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); hapt.thunk(); G.combo = (G.lastCork === G.moves - 1 ? (G.combo || 0) + 1 : 0); G.lastCork = G.moves; if (G.combo) sfx.combo(G.combo); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; sparkle(B); } }, 260); }
   if (!G.pours.length && SJ.solved(stateOf()) && !G.won) { G.won = true; const g0 = G; setTimeout(() => { if (G === g0) { G.hopT = 0; confetti(); } }, 300); setTimeout(() => { if (G === g0) win(); }, 1000); return; }
   if (!G.pours.length && !G.won && SJ.moves(stateOf(), false).length === 0) setTimeout(() => { if (G && !G.won && !G.pours.length) $('#stuck').hidden = false; }, 500);
 }
@@ -729,7 +808,8 @@ function drawStream(P, t) {
   const x0 = A.pose.x, y0 = A.pose.y + 0.6 * g, col = Math.max(0, Math.min(COLS - 1, Math.floor((x0 - (B.x - CU * g / 2)) / (g * SC))));
   const y1 = B.y - B.sand.cols[col].length * g * SC; if (y1 <= y0) return;
   const top = P.phase === 3 ? y0 + (y1 - y0) * (P.t / 0.16) : y0, head = P.phase === 2 ? Math.min(1, P.t / 0.12) : 1, bot = top + (y1 - top) * head;
-  const w0 = 1.5 * g, w1 = 0.7 * g, c = PAL[P.c], segs = 14;
+  const r = P.phase === 2 ? (P.rate || 1) : 0.3; if (r < 0.32) return;
+  const w0 = (0.55 + 1.15 * r) * g, w1 = (0.35 + 0.5 * r) * g, c = PAL[P.c], segs = 14;
   ctx.beginPath();
   for (let k = 0; k <= segs; k++) { const f = k / segs, y = top + (bot - top) * f, w = w0 + (w1 - w0) * f, wob = Math.sin(t / 45 + f * 9) * 0.25 * g * f; ctx.lineTo(x0 + wob - w / 2, y); }
   for (let k = segs; k >= 0; k--) { const f = k / segs, y = top + (bot - top) * f, w = w0 + (w1 - w0) * f, wob = Math.sin(t / 45 + f * 9) * 0.25 * g * f; ctx.lineTo(x0 + wob + w / 2, y); }
@@ -760,7 +840,8 @@ function drawJar(J, i, x, y, ang, t) {
   ctx.fillStyle = bk; ctx.fill(); ctx.fillStyle = sk.tint; ctx.fill();
   // sand, kept roughly level while the jar tips
   ctx.save(); jarShape(ctx, g, J.funnel); ctx.clip();
-  if (ang) { const py = bot - 0.3 * RU * g; ctx.translate(0, py); ctx.rotate(-ang * 0.38); ctx.translate(0, -py); }
+  // the sand flows inside the tipped jar (a little per frame, so it lags and slides like real sand)
+  if (G && G.jars.includes(J) && (Math.abs(ang) > 0.05 || J.sand.loose)) { relax(J.sand, Math.abs(ang) > 0.05 ? 700 : 500, ang); if (Math.abs(ang) > 0.05) J.sand.loose = true; }
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(jarImage(J.sand, J.hide), -CU / 2 * g, 6 * g, CU * g, RU * g);
   if (J.hide > 0) {
@@ -825,9 +906,9 @@ function drawShelves() {
     ctx.fillStyle = 'rgba(255,225,190,.55)'; ctx.fillRect(x0 + 3, y, w - 6, Math.max(1, 0.5 * g));
   }
 }
-let last = 0; const TEST = { speed: 1 };
+let last = 0, FRAME_DT = 0.016, FRAME_NO = 0; const TEST = { speed: 1 };
 function frame(t) {
-  const dt = Math.min(0.05, (t - (last || t)) / 1000) * TEST.speed; last = t;
+  const dt = Math.min(0.05, (t - (last || t)) / 1000) * TEST.speed; last = t; FRAME_DT = dt; FRAME_NO++;
   if (!bgCv) drawBackground();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgCv, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawStars(t);
   if (G) {
@@ -952,7 +1033,7 @@ $('#stuckRestart').onclick = () => { $('#stuck').hidden = true; startLevel(G.n, 
 let WINANIM = null;
 function win() {
   if (!G) return;
-  sfx.win(); buzz([20, 40, 20]);
+  sfx.win(); hapt.win();
   track('level_end', { level_name: G.daily ? 'daily' : 'level_' + G.n, success: 1, moves: G.moves, seconds: Math.round((performance.now() - G.t0) / 1000) });
   const daily = G.daily, n = G.n, hard = G.hard;
   let coins = daily ? 50 : hard ? 25 : 10;
