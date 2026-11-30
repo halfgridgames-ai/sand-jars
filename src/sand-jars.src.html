@@ -35,7 +35,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hardTag{font-family:var(--body);font-weight:900;font-size:12px;letter-spacing:.08em;background:var(--coral);color:#fff;padding:3px 8px;border-radius:8px;text-shadow:none}
 .coins{display:flex;align-items:center;gap:6px;background:rgba(255,244,226,.92);border-radius:22px;padding:6px 12px 6px 6px;font-weight:900;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.18);font-variant-numeric:tabular-nums}
 .coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#f2b632 60%,#c98a12);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
-#tools{position:fixed;left:0;right:0;bottom:0;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px));display:flex;justify-content:center;gap:12px;pointer-events:none}
+#tools{position:fixed;left:0;right:0;bottom:0;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(12px,env(safe-area-inset-left,0px));display:flex;justify-content:center;gap:9px;pointer-events:none}
+#topL{display:flex;gap:8px}
+#lvl.rush{color:#ffe08a}#lvl.late{color:#ff8a7a;animation:titleIn .5s}
+.dot{position:absolute;top:6px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--panel)}
+.mini{position:relative}.mini[disabled]{opacity:.5}
+.gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gifts i{font-style:normal;background:var(--panel-d);border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:900;font-size:12px;color:#6a5470}
+.gifts i b{font-size:15px;color:var(--ink)}
+.gifts i.got{background:#cfe9d9;color:#2a8a5f}.gifts i.now{background:var(--gold);outline:3px solid #fff;animation:titleIn .6s}
+.gifts i.big{grid-column:span 2}
+.track{display:flex;flex-direction:column;gap:6px;text-align:left}
+.track i{font-style:normal;display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:7px 10px;font-weight:800;font-size:14px}
+.track i span{flex:1}.track i em{font-style:normal;font-weight:900;color:#a07a50;font-size:13px}
+.track i.got{background:#cfe9d9}.track i.got em{color:#2a8a5f}
+.bar{height:12px;border-radius:6px;background:var(--panel-d);overflow:hidden}.bar div{height:100%;background:linear-gradient(90deg,#f7c64a,#ef8a5b)}
+#winFest{font-size:14px;font-weight:900;color:#a0603a;min-height:0}
+.shell{display:inline-block;width:18px;height:18px;vertical-align:-3px;background:radial-gradient(circle at 50% 90%,#ffd9cf,#f29a8a 70%);clip-path:polygon(50% 100%,0 35%,12% 12%,32% 2%,50% 0,68% 2%,88% 12%,100% 35%)}
 .tool{pointer-events:auto;position:relative;width:64px;height:64px;border-radius:20px;background:var(--cream);box-shadow:0 4px 0 #c99a6a,0 8px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:11px}
 .tool svg{width:26px;height:26px}
 .tool:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a6a}
@@ -70,10 +86,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #menuBottle{width:min(56vw,230px);height:min(36vh,300px)}
 #bottleName{font-family:var(--display);font-size:22px;color:var(--cream);text-shadow:0 2px 0 rgba(0,0,0,.3)}
 #bottleSub{font-weight:800;color:rgba(255,244,226,.8);font-size:14px}
-#menuBtns{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+#menuBtns{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
 #playBtn{font-family:var(--display);font-weight:400;font-size:30px;padding:16px}
 #playBtn small{display:block;font-family:var(--body);font-weight:900;font-size:13px;opacity:.85;letter-spacing:.06em}
-.mini{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;padding:10px 6px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:14px;padding:8px 4px}
 .mini svg{width:26px;height:26px}
 .mini small{font-size:11px;opacity:.75}
 
@@ -127,7 +143,8 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
 <canvas id="cv"></canvas>
 
 <div id="top" hidden>
-  <button class="round" id="homeBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></button>
+  <div id="topL"><button class="round" id="homeBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></button>
+  <button class="round" id="restartBtn" aria-label="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div>
   <div id="lvlBox"><div id="lvl">Level 1</div><canvas id="miniBottle" width="60" height="84" aria-hidden="true"></canvas></div>
   <div class="coins"><i class="coin"></i><span class="coinN">0</span></div>
 </div>
@@ -135,7 +152,8 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
   <button class="tool" id="undoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo<span class="n" id="undoN">3</span></button>
   <button class="tool" id="jarBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8M9 3v3l-2 3v11a1 1 0 001 1h8a1 1 0 001-1V9l-2-3V3"/><path d="M12 11v6M9 14h6"/></svg>Jar<span class="n ad" id="jarN">+</span></button>
   <button class="tool" id="hintBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint<span class="n ad" id="hintN">+</span></button>
-  <button class="tool" id="restartBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 4v5h-5"/></svg>Restart</button>
+  <button class="tool" id="cupBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12l-1.5 10a1 1 0 01-1 .9h-7a1 1 0 01-1-.9L6 9z"/><path d="M5 9h14"/><path d="M9 13h6"/></svg>Cup<span class="n ad" id="cupN">+</span></button>
+  <button class="tool" id="revealBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Reveal<span class="n ad" id="revealN">+</span></button>
 </div>
 <div id="toast" hidden></div>
 <div id="hand" hidden><svg viewBox="0 0 64 64"><path d="M26 6c3 0 5 2 5 5v17l3-1c3-1 5 0 6 2l2-1c3-1 5 0 6 3l2-1c3 0 5 2 5 5v12c0 8-6 14-14 14h-6c-5 0-9-2-12-6L12 40c-2-3-1-6 2-7 2-1 4 0 6 2l1 2V11c0-3 2-5 5-5z" fill="#fff" stroke="#3a2656" stroke-width="3" stroke-linejoin="round"/></svg></div>
@@ -156,6 +174,11 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
     <button class="btn go" id="playBtn">Play<small>LEVEL 1</small></button>
     <div class="row">
       <button class="btn mini" id="dailyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Daily jar<small id="dailySub">New today</small></button>
+      <button class="btn mini" id="rushBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>Rush jar<small id="rushSub">90 seconds</small></button>
+      <button class="btn mini" id="festBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21L3 9l3-4 3 2 3-4 3 4 3-2 3 4z"/><path d="M12 21V8"/></svg>Festival<small id="festSub">Ends soon</small></button>
+    </div>
+    <div class="row">
+      <button class="btn mini" id="giftBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1z"/></svg>Gifts<small id="giftSub">Day 1</small><i class="dot" id="giftDot" hidden></i></button>
       <button class="btn mini" id="shelfBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M3 13h18"/><path d="M6 13V8h3v5M14 13V6h4v7M7 20v-4h3v4M15 20v-5h3v5"/></svg>Shelf<small id="shelfSub">0 bottles</small></button>
       <button class="btn mini" id="shopBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Shop<small>Coins</small></button>
     </div>
@@ -167,6 +190,7 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
   <canvas id="winBottle" width="300" height="420"></canvas>
   <p id="winSub">Desert Dawn · layer 1 of 10</p>
   <div class="reward"><i class="coin"></i><span id="winCoins">+10</span></div>
+  <p id="winFest" hidden></p>
   <button class="btn ad" id="tripleBtn"><span class="adIco">AD</span>Collect ×3</button>
   <button class="btn go" id="nextBtn">Next level</button>
 </div></div>
@@ -184,6 +208,31 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
   <p>Every jar is blocked. Undo a pour, add a jar, or start the level again.</p>
   <button class="btn ad" id="stuckJar"><span class="adIco">AD</span>Add a jar</button>
   <div class="row"><button class="btn" id="stuckUndo">Undo</button><button class="btn" id="stuckRestart">Restart</button></div>
+</div></div>
+
+<div id="gift" class="layer" hidden><div class="card">
+  <h2>Daily gifts</h2>
+  <p id="giftTxt">A gift for every day you play. Miss a day and it waits for you.</p>
+  <div class="gifts" id="giftGrid"></div>
+  <button class="btn go" id="giftClaim">Collect</button>
+  <button class="btn" id="giftClose">Close</button>
+</div></div>
+
+<div id="fest" class="layer" hidden><div class="card">
+  <h2 id="festTitle">Sand Festival</h2>
+  <p id="festTxt">Win levels to collect shells. Every step on the track gives a prize.</p>
+  <div class="bar"><div id="festBar"></div></div>
+  <p id="festCount" style="font-size:14px"></p>
+  <div class="track" id="festTrack"></div>
+  <button class="btn go" id="festPlay">Play</button>
+  <button class="btn" id="festClose">Close</button>
+</div></div>
+
+<div id="rushEnd" class="layer" hidden><div class="card">
+  <h2>Time's up!</h2>
+  <p>So close. Take 30 more seconds, or try a new Rush jar.</p>
+  <button class="btn ad" id="rushMore"><span class="adIco">AD</span>+30 seconds</button>
+  <div class="row"><button class="btn" id="rushAgain">New jar</button><button class="btn" id="rushMenu">Menu</button></div>
 </div></div>
 
 <div id="tip" class="layer" hidden><div class="card">
@@ -227,6 +276,7 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
   <p>Sand only lands on the same colour, or in an empty jar. A jar can hold four scoops.</p>
   <p>Fill every jar with a single colour to finish the level.</p>
   <p>Narrow-neck jars pour one scoop at a time. Covered scoops show their colour when they reach the top.</p>
+  <p>Stuck? Boosters help: Undo, an extra Jar, a one-scoop Side cup, Reveal for covered scoops, and Hint.</p>
   <button class="btn go" id="howClose">Let's pour</button>
 </div></div>
 
@@ -263,7 +313,7 @@ const ruOf = J => ((J && J.cap) || CAP) * RPU * SC + 18 * SC;
 /* ---------- save ---------- */
 const KEY = 'sandjars.v1';
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-const save = Object.assign({ level: 1, coins: 100, sound: true, vibe: true, noAds: false, tx: [], skin: 'classic', skins: ['classic'], seen: {}, daily: { last: '', streak: 0, best: 0, week: [] }, sinceAd: 0, consent: false }, load());
+const save = Object.assign({ level: 1, coins: 100, sound: true, vibe: true, noAds: false, tx: [], skin: 'classic', skins: ['classic'], seen: {}, daily: { last: '', streak: 0, best: 0, week: [] }, sinceAd: 0, consent: false, bag: { undo: 0, jar: 0, reveal: 0, cup: 0, hint: 2 }, granted: {}, gift: { day: 0, last: '' }, fest: { id: '', shells: 0, got: 0 }, rush: { day: '', wins: 0, plays: 0 } }, load());
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------- colours ---------- */
@@ -283,6 +333,13 @@ const SKINS = [
   { id: 'wax', name: 'Wax seal', lid: 'wax', tint: 'rgba(255,210,220,.10)', rim: '#ffe9ee', cost: 1500 },
   { id: 'crystal', name: 'Crystal', lid: 'crystal', tint: 'rgba(200,190,255,.16)', rim: '#efeaff', pack: true },
   { id: 'gold', name: 'Gold rim', lid: 'gold', tint: 'rgba(255,230,150,.12)', rim: '#ffe7a3', pack: true },
+  { id: 'seaglass', name: 'Sea glass', lid: 'seaglass', tint: 'rgba(150,230,210,.18)', rim: '#d8fff4', gift: true },
+  { id: 'shell', name: 'Seashell', lid: 'shell', tint: 'rgba(255,210,200,.14)', rim: '#fff0ea', event: 'beach' },
+  { id: 'market', name: 'Spice market', lid: 'market', tint: 'rgba(255,200,120,.14)', rim: '#ffe6c2', event: 'market' },
+  { id: 'moon', name: 'Moonlight', lid: 'moon', tint: 'rgba(170,180,255,.18)', rim: '#e6e9ff', event: 'moon' },
+  { id: 'lantern', name: 'Lantern', lid: 'lantern', tint: 'rgba(255,210,120,.16)', rim: '#fff0c8', event: 'ramadan' },
+  { id: 'snow', name: 'Snowglobe', lid: 'snow', tint: 'rgba(220,240,255,.2)', rim: '#ffffff', event: 'snow' },
+  { id: 'blossom', name: 'Blossom', lid: 'blossom', tint: 'rgba(255,200,225,.16)', rim: '#ffeaf3', event: 'blossom' },
 ];
 const skinOf = id => SKINS.find(s => s.id === id) || SKINS[0];
 
@@ -661,23 +718,25 @@ function paletteFor(st, rot, n) {
   for (let c = 0; c < 12; c++) { if (map[c] !== undefined) continue; let p = ORDER[(c + rot + q) % 12]; while (used.has(p)) { q++; p = ORDER[(c + rot + q) % 12]; } map[c] = p; used.add(p); }
   return c => map[c];
 }
-function startLevel(n, daily = false) {
+function startLevel(n, daily = false, rush = false) {
   hideAll();
-  const st = levelState(n, daily);
-  const rot = daily ? dailySeed() % 12 : (n * 5) % 12, pc = paletteFor(st, rot, n);
+  const st = rush ? rushState() : levelState(n, daily);
+  const rot = daily || rush ? (dailySeed() + (rush ? save.rush.plays : 0)) % 12 : (n * 5) % 12, pc = paletteFor(st, rot, n);
   const fin = st.jars.map((j, i) => j.length > 0 && SJ.isDone(st, i));
   st.jars = st.jars.map(j => j.map(pc));
   G = { wet: (st.wet || []).map(pc) };
   const gi = st.grand ? st.grand[0] : -1, lk = i => i === gi ? pc(st.grand[1]) : st.lock && st.lock[i] >= 0 ? pc(st.lock[i]) : -1;
   const jars = st.jars.map((units, i) => { const cap = SJ.capOf(st, i); return { units, funnel: st.funnel[i], cap, bowl: i === st.bowl, grand: i === gi, lock: lk(i), opened: false, crust: st.crust ? st.crust[i] : 0, crustN: st.crust ? st.crust[i] : 0, glass: st.glass ? st.glass[i] : 0, sand: newJarSand(units, cap), hide: st.hidden && units.length >= 3 && !(st.glass && st.glass[i]) ? units.length - 1 : 0, lift: 0, busy: 0, cork: fin[i] ? 1 : 0, shake: 0, x: 0, y: 0, pose: null, glow: 0 }; });
-  G = { wet: G.wet, mix: st.mix ? st.mix.map(pc) : null, grandC: gi >= 0 ? pc(st.grand[1]) : -1, n, daily, hard: st.hard, jars, mv: 0, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], fly: [], won: false, hint: null, t0: performance.now(), moves: 0 };
+  G = { wet: G.wet, mix: st.mix ? st.mix.map(pc) : null, grandC: gi >= 0 ? pc(st.grand[1]) : -1, n, daily, rush, left: rush ? 90 : 0, hard: !rush && st.hard, jars, mv: 0, sel: -1, hist: [], undos: 3, extra: false, pours: [], parts: [], sparks: [], puffs: [], fly: [], won: false, hint: null, t0: performance.now(), moves: 0 };
   $('#top').hidden = false; $('#tools').hidden = false;
-  $('#lvl').innerHTML = daily ? 'Daily jar' : `Level ${n}${st.hard ? '<span class="hardTag">HARD</span>' : ''}`;
+  $('#lvl').innerHTML = daily ? 'Daily jar' : rush ? 'Rush 1:30' : `Level ${n}${st.hard ? '<span class="hardTag">HARD</span>' : ''}`; $('#lvl').className = rush ? 'rush' : '';
+  if (!daily && !rush) grantBoosters(n);
+  $('#cupBtn').hidden = !(save.level >= 22 || save.bag.cup > 0); $('#revealBtn').hidden = !G.jars.some(J => J.hide > 0);
   layout(); updateHud(); drawMini();
   track('level_start', { level_name: daily ? 'daily' : 'level_' + n, level: n });
-  if (n === 1 && !daily) tutorial(0);
-  else showTipsFor(st);
-  $('#toast').hidden = true; if (st.hard && !daily) toast('Hard level. Double coins!', 2200);
+  if (n === 1 && !daily && !rush) tutorial(0);
+  else { if (rush && !save.seen.rush) tipQueue.push('rush'); showTipsFor(st); }
+  $('#toast').hidden = true; if (G.hard && !daily) toast('Hard level. Double coins!', 2200);
 }
 function layout() {
   const gi = G.jars.findIndex(J => J.grand), rest = G.jars.map((J, i) => i).filter(i => i !== gi), n = rest.length;
@@ -712,9 +771,19 @@ function flyPinch(J, col) {
 function updateHud() {
   $$('.coinN').forEach(e => e.textContent = save.coins);
   if (!G) return;
-  $('#undoN').textContent = G.undos > 0 ? G.undos : '+'; $('#undoN').className = 'n' + (G.undos > 0 ? '' : ' ad');
-  $('#jarBtn').disabled = G.extra;
+  const B = save.bag, badge = (id, k) => { $(id).textContent = k > 0 ? k : '+'; $(id).className = 'n' + (k > 0 ? '' : ' ad'); };
+  badge('#undoN', G.undos > 0 ? G.undos : B.undo); badge('#jarN', B.jar); badge('#hintN', B.hint); badge('#cupN', B.cup); badge('#revealN', B.reveal);
+  $('#jarBtn').disabled = G.extra; $('#cupBtn').disabled = !!G.cup; $('#revealBtn').disabled = !G.jars.some(J => J.hide > 0);
 }
+/* ---------- the booster bag ---------- */
+const BOOST = { undo: 'Undo', jar: 'Add a jar', reveal: 'Reveal', cup: 'Side cup', hint: 'Hint' };
+// free boosters the first time a level is reached, so each one gets tried
+const GRANTS = [['reveal', 10], ['jar', 12], ['cup', 22]];
+function grantBoosters(n) {
+  for (const [k, at] of GRANTS) if (n >= at && !save.granted[k]) { save.granted[k] = 1; save.bag[k]++; persist(); setTimeout(() => toast(`Free booster: ${BOOST[k]}! It's in your toolbar.`, 2600), 900); }
+}
+function giveBag(items) { for (const k in items) save.bag[k] = (save.bag[k] || 0) + items[k]; persist(); updateHud(); }
+const bagText = items => Object.keys(items).map(k => `${BOOST[k]} ×${items[k]}`).join(', ');
 let toastT = 0;
 function toast(msg, ms = 2000) { const t = $('#toast'); t.textContent = msg; t.hidden = false; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.hidden = true, 300); }, ms); }
 
@@ -730,7 +799,7 @@ function stateOf() { return { jars: G.jars.map(J => J.units), funnel: G.jars.map
 // why a jar can't be used right now, or ''
 function whyBlocked(i) { const J = G.jars[i], st = stateOf(); if (J.crust > 0) return `The crust cracks after ${J.crust} more pour${J.crust > 1 ? 's' : ''}.`; if (J.grand && SJ.locked(st, i)) return 'Finish every other colour to open the Grand Jar.'; if (SJ.locked(st, i)) return `Finish a ${NAMES[J.lock]} jar to open this one.`; return ''; }
 cv.addEventListener('pointerdown', e => {
-  if (!G || G.won) return; audio();
+  if (!G || G.won || G.over) return; audio();
   const i = jarAt(e.clientX, e.clientY);
   if (G.tut !== undefined && G.tut !== null) { if (i !== TUT[G.tut][0]) return; }
   if (i < 0) { if (G.sel >= 0) { G.jars[G.sel].lift = 0; G.sel = -1; sfx.drop(); } return; }
@@ -933,7 +1002,7 @@ function drawJar(J, i, x, y, ang, t) {
   jarShape(ctx, g, J); ctx.lineWidth = Math.max(1.5, g * 0.75); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
   jarShape(ctx, g, J); ctx.lineWidth = Math.max(1, g * 0.3); ctx.strokeStyle = 'rgba(60,30,70,.35)'; ctx.save(); ctx.translate(0.5 * g, 0.4 * g); ctx.stroke(); ctx.restore();
   const hl = ctx.createLinearGradient(0, 4 * g, 0, bot - 6 * g); hl.addColorStop(0, 'rgba(255,255,255,.75)'); hl.addColorStop(0.6, 'rgba(255,255,255,.35)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
-  if (!J.bowl) {
+  if (!J.bowl && RU > 30) {
   ctx.fillStyle = hl; rr(ctx, -hw + 1.6 * g, (J.funnel ? 8 : 5) * g, 1.5 * g, (RU - 8) * g, g); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(ctx, -hw + 3.8 * g, (J.funnel ? 9 : 6) * g, 0.6 * g, (RU * 0.45) * g, g); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.25)'; rr(ctx, hw - 3 * g, (J.funnel ? 10 : 8) * g, 0.9 * g, (RU - 24) * g, g); ctx.fill();
@@ -1043,12 +1112,13 @@ function drawTwistsOver(J, i, t) {
 }
 function drawLid(kind, nw, g, dy, J) {
   const w = nw * 2 + 2 * g, x = -w / 2, y = -4.2 * g + dy;
-  const cols = { cork: ['#d39a62', '#b77b45'], metal: ['#c9ccd6', '#8d93a4'], wood: ['#9a6844', '#6e4a30'], wax: ['#d9566a', '#a53a4e'], crystal: ['#cbbdff', '#8d7ae0'], gold: ['#f7c64a', '#c98a12'] }[kind] || ['#d39a62', '#b77b45'];
+  const cols = { cork: ['#d39a62', '#b77b45'], metal: ['#c9ccd6', '#8d93a4'], wood: ['#9a6844', '#6e4a30'], wax: ['#d9566a', '#a53a4e'], crystal: ['#cbbdff', '#8d7ae0'], gold: ['#f7c64a', '#c98a12'], seaglass: ['#9fe3cf', '#4fa38c'], shell: ['#ffd9cf', '#e89a8a'], market: ['#e7a64a', '#9a5a1a'], moon: ['#b3bcff', '#5a63b8'], lantern: ['#f2c14e', '#b0302a'], snow: ['#f4fbff', '#9fc0d8'], blossom: ['#ffc4dd', '#d9739e'] }[kind] || ['#d39a62', '#b77b45'];
   if (kind === 'wax') { ctx.fillStyle = cols[0]; ctx.beginPath(); ctx.ellipse(0, y + 2.5 * g, w * 0.55, 2.8 * g, 0, 0, 7); ctx.fill(); ctx.fillStyle = cols[1]; ctx.beginPath(); ctx.arc(0, y + 2.5 * g, 1.8 * g, 0, 7); ctx.fill(); return; }
   ctx.fillStyle = cols[1]; rr(ctx, x, y + 1.2 * g, w, 3.6 * g, 1.2 * g); ctx.fill();
   ctx.fillStyle = cols[0]; rr(ctx, x, y, w, 3.2 * g, 1.2 * g); ctx.fill();
   if (kind === 'cork') { ctx.fillStyle = 'rgba(90,50,20,.35)'; for (let k = 0; k < 7; k++) { ctx.fillRect(x + ((k * 37) % 10) / 10 * w, y + ((k * 53) % 10) / 10 * 2.6 * g, 0.6 * g, 0.6 * g); } }
-  if (kind === 'metal' || kind === 'gold') { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + w * 0.1, y + 0.6 * g, w * 0.5, 0.6 * g); }
+  if (kind === 'moon' || kind === 'snow' || kind === 'lantern' || kind === 'blossom') { ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + w * (0.25 + k * 0.25), y + 1.4 * g, 0.55 * g, 0, 7); ctx.fill(); } }
+  if (kind === 'metal' || kind === 'gold' || kind === 'seaglass') { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + w * 0.1, y + 0.6 * g, w * 0.5, 0.6 * g); }
 }
 function drawShelves() {
   const g = G.g;
@@ -1070,6 +1140,7 @@ function frame(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgCv, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawStars(t);
   if (G) {
     stepPours(dt);
+    if (G.rush) stepRush(dt);
     drawShelves();
     const g = G.g;
     // standing jars first, moving jars on top
@@ -1144,6 +1215,7 @@ const TIPS = {
   wet: ['Wet sand', 'Dark, shiny sand is wet. It sticks together and only pours if the whole clump fits.'],
   lock: ['Corked jar', 'This jar is sealed. Finish a jar in the colour of its ribbon to open it.'],
   crust: ['Sandstone crust', 'A hard crust caps this jar. Every pour anywhere cracks it a little until it breaks.'],
+  rush: ['Rush jar', 'Sort this jar in 90 seconds for triple coins. The clock stops while a window is open.'],
   size: ['Big and small jars', 'Big jars hold 5 scoops and small jars hold 3. A finished jar still needs 4 of one colour.'],
   mix: ['Mixing bowl', 'Pour one scoop of each colour shown into the bowl and they swirl into the new colour. You need it to finish!'],
   grand: ['The Grand Jar', 'The Grand Jar holds 6 gold scoops. It opens once every other colour is finished, so fill it last.'],
@@ -1182,8 +1254,8 @@ function snapshotOK() { return G && !G.pours.length && !G.won && !G.jars.some(J 
 $('#undoBtn').onclick = () => {
   if (!snapshotOK()) return;
   if (!G.hist.length) { toast('Nothing to undo yet'); return; }
-  if (G.undos <= 0) { offer('undo'); return; }
-  doUndo(); G.undos--; updateHud();
+  if (G.undos > 0) G.undos--; else if (save.bag.undo > 0) { save.bag.undo--; persist(); } else { offer('undo'); return; }
+  doUndo(); updateHud();
 };
 function doUndo() {
   const h = G.hist.pop(); if (!h) return;
@@ -1195,20 +1267,29 @@ function doUndo() {
   G.jars.forEach((J, i) => { J.crust = h.crust ? h.crust[i] || 0 : 0; J.crumble = 0; J.flipPending = false; if (J.glass) J.sand = newJarSand(J.units, J.cap); if (J.lock >= 0) { J.opened = !SJ.locked(st, i); J.unlockT = 0; } });
   G.sel = -1; G.hint = null; sfx.drop();
 }
-$('#restartBtn').onclick = () => { if (!G || G.won) return; startLevel(G.n, G.daily); };
-$('#jarBtn').onclick = () => { if (!G || G.won || G.extra) return; offer('jar'); };
+$('#restartBtn').onclick = () => { if (!G || G.won || G.pours.length) return; if (G.rush) { startRush(); return; } startLevel(G.n, G.daily); };
+$('#jarBtn').onclick = () => { if (!G || G.won || G.extra) return; if (save.bag.jar > 0) { save.bag.jar--; persist(); addJar(); return; } offer('jar'); };
+$('#cupBtn').onclick = () => { if (!G || G.won) return; if (G.cup) { toast('One side cup per level.'); return; } if (save.bag.cup > 0) { save.bag.cup--; persist(); addCup(); return; } offer('cup'); };
+$('#revealBtn').onclick = () => { if (!G || G.won) return; if (!G.jars.some(J => J.hide > 0)) { toast('Nothing is covered right now.'); return; } if (save.bag.reveal > 0) { save.bag.reveal--; persist(); reveal(); return; } offer('reveal'); };
+// a one-scoop cup beside the jars
+function addCup() { G.cup = true; G.jars.push({ units: [], funnel: false, cap: 1, cup: true, lock: -1, sand: newJarSand([], 1), hide: 0, lift: 0, busy: 0, cork: 0, shake: 0, x: 0, y: 0, pose: null }); layout(); updateHud(); sfx.layer(); toast('Side cup: it holds one scoop. Empty it before the end.', 2600); }
+// every covered scoop shows its colour at once
+function reveal() { let k = 0; G.jars.forEach(J => { if (J.hide > 0) { J.hide = 0; J.sand.dirty = true; J.sweep = 1; J.sq = 0.7; setTimeout(() => G && sparkle(J), k++ * 90); } }); sfx.cork(1); hapt.thunk(); updateHud(); }
 $('#hintBtn').onclick = () => {
   if (!snapshotOK()) return;
   const sol = SJ.solve(stateOf(), 120000);
   if (!sol) { toast('This one is stuck. Undo a few pours or add a jar.', 2800); return; }
   if (!sol.moves.length) return;
+  if (save.bag.hint > 0) { save.bag.hint--; persist(); OFFERS.hint[3](sol.moves[0]); updateHud(); return; }
   offer('hint', sol.moves[0]);
 };
 function addJar() { G.extra = true; G.jars.push({ units: [], funnel: false, cap: CAP, lock: -1, sand: newJarSand([]), hide: 0, lift: 0, busy: 0, cork: 0, shake: 0, x: 0, y: 0, pose: null }); layout(); updateHud(); sfx.layer(); }
 const OFFERS = {
   undo: ['More undos', 'Five more undos for this level.', 40, () => { G.undos += 5; updateHud(); }],
-  jar: ['Add a jar', 'An extra empty jar for this level.', 100, () => addJar()],
-  hint: ['Hint', 'Shows the next good pour.', 60, m => { G.hint = m; setTimeout(() => { if (G && G.hint === m) G.hint = null; }, 4500); }],
+  jar: ['Add a jar', 'An extra empty jar for this level.', 120, () => addJar()],
+  cup: ['Side cup', 'A small cup that holds one scoop, for this level.', 60, () => addCup()],
+  reveal: ['Reveal', 'Uncovers every covered scoop in this level.', 80, () => reveal()],
+  hint: ['Hint', 'Shows the next good pour.', 40, m => { G.hint = m; setTimeout(() => { if (G && G.hint === m) G.hint = null; }, 4500); }],
 };
 let offerKind = null, offerArg = null;
 function offer(kind, arg) {
@@ -1229,19 +1310,23 @@ function win() {
   if (!G) return;
   sfx.win(); hapt.win();
   track('level_end', { level_name: G.daily ? 'daily' : 'level_' + G.n, success: 1, moves: G.moves, seconds: Math.round((performance.now() - G.t0) / 1000) });
-  const daily = G.daily, n = G.n, hard = G.hard;
+  const daily = G.daily, n = G.n, hard = G.hard, rush = G.rush;
   let coins = daily ? 50 : hard ? 25 : 10;
+  if (rush) { const R = save.rush; if (R.day !== today()) { R.day = today(); R.wins = 0; } R.wins++; coins = R.wins <= 3 ? 30 : 10; }
   if (daily) { recordDaily(); }
-  else if (n >= save.level) { save.level = n + 1; }
+  else if (!rush && n >= save.level) { save.level = n + 1; }
   save.coins += coins; persist();
+  const fest = festWin(daily ? 3 : rush ? 2 : hard ? 2 : 1);
   // a layer of sand goes into the souvenir bottle (daily jars count too)
   save.layers = (save.layers || 0) + 1; persist();
   const L = save.layers, bi = Math.floor((L - 1) / 10), layerIdx = (L - 1) % 10, b = bottleOf(bi);
-  $('#winTitle').textContent = daily ? 'Daily jar done!' : hard ? 'Hard level beaten!' : ['Sorted!', 'Lovely pour!', 'So tidy!', 'Perfect!'][n % 4];
+  $('#winTitle').textContent = daily ? 'Daily jar done!' : rush ? 'Rush jar beaten!' : hard ? 'Hard level beaten!' : ['Sorted!', 'Lovely pour!', 'So tidy!', 'Perfect!'][n % 4];
   $('#winSub').textContent = layerIdx === 9 ? `${b.name} is finished. It's on your shelf.` : `${b.name} · layer ${layerIdx + 1} of 10`;
   countUp($('#winCoins'), coins); $('#tripleBtn').hidden = false; $('#tripleBtn').disabled = false;
   $('#tripleBtn').lastChild.textContent = `Collect ×3`;
   G.winCoins = coins;
+  $('#winFest').hidden = !fest; if (fest) $('#winFest').innerHTML = fest;
+  $('#nextBtn').textContent = daily || rush ? 'Done' : 'Next level';
   $('#win').hidden = false; const h2 = $('#winTitle'); h2.classList.remove('bounce'); void h2.offsetWidth; h2.classList.add('bounce');
   updateHud(); drawMini();
   WINANIM = { b, layerIdx, t0: performance.now(), done: false };
@@ -1282,9 +1367,10 @@ $('#tripleBtn').onclick = async () => {
   else $('#tripleBtn').disabled = false;
 };
 $('#nextBtn').onclick = () => {
-  const daily = G && G.daily, n = G ? G.n : 1;
+  const daily = G && G.daily, rush = G && G.rush, n = G ? G.n : 1;
   money.interstitial(n).then(() => {
-    if (daily) { showMenu(); if (save.daily.streak > 0) showStreak(); }
+    if (rush) showMenu();
+    else if (daily) { showMenu(); if (save.daily.streak > 0) showStreak(); }
     else startLevel(n + 1);
   });
 };
@@ -1296,6 +1382,7 @@ function yesterday() { const d = new Date(Date.now() - 864e5); return d.getFullY
 function recordDaily() {
   const D = save.daily; if (D.last === today()) return;
   D.streak = D.last === yesterday() ? D.streak + 1 : 1; D.best = Math.max(D.best, D.streak); D.last = today(); persist();
+  if (D.streak % 7 === 0) { giveBag({ jar: 1, hint: 1 }); setTimeout(() => toast('7-day streak! Add a jar ×1 and Hint ×1 are in your bag.', 3000), 1200); }
 }
 function showStreak() {
   const D = save.daily; $('#stN').textContent = D.streak; $('#stTxt').textContent = D.streak === 1 ? 'day streak. Come back tomorrow for day 2!' : `day streak. Best ${D.best}.`;
@@ -1304,9 +1391,86 @@ function showStreak() {
 }
 $('#stOk').onclick = () => { $('#streak').hidden = true; };
 
+/* ---------- Rush jar: 90 seconds, triple coins ---------- */
+function rushState() {
+  const base = dailySeed() * 7 + save.rush.plays * 131; let st;
+  for (let s = 0; s < 40; s++) { st = SJ.make(17 + (base + s) % 14, base + s); if (st && SJ.solve(st, 60000)) break; }
+  st.n = 0; st.hard = false; st.hidden = false; return st;
+}
+function startRush() { save.rush.plays++; persist(); startLevel(0, false, true); }
+const mmss = t => { const v = Math.max(0, Math.ceil(t)); return Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); };
+function stepRush(dt) {
+  if (G.won || G.over) return;
+  if (!$('#tip').hidden || !$('#offer').hidden || !$('#ad').hidden || !$('#stuck').hidden) return;   // the clock waits for open windows
+  const before = Math.ceil(G.left); G.left -= dt; const now = Math.ceil(G.left);
+  if (now !== before) { const l = $('#lvl'); l.textContent = 'Rush ' + mmss(G.left); l.className = now <= 10 ? 'rush late' : 'rush'; if (now <= 10 && now > 0) { sfx.tick(); hapt.tick(); } }
+  if (G.left <= 0 && !G.pours.length) { G.over = true; G.sel = -1; sfx.nope(); hapt.thunk(); setTimeout(() => { if (G && G.over) $('#rushEnd').hidden = false; }, 400); }
+}
+$('#rushMore').onclick = async () => { $('#rushEnd').hidden = true; const ok = await money.rewarded('30 more seconds'); if (ok && G) { G.left = 30; G.over = false; $('#lvl').textContent = 'Rush 0:30'; } else $('#rushEnd').hidden = false; };
+$('#rushAgain').onclick = () => startRush();
+$('#rushMenu').onclick = () => showMenu();
+
+/* ---------- 7-day gift calendar: missing a day pauses it, never resets ---------- */
+const GIFTS = [30, 40, 50, 60, 80, 100, 'bundle'], GIFT_BAG = { jar: 1, hint: 2, reveal: 1, cup: 1, undo: 3 };
+const giftReady = () => save.gift.last !== today();
+function renderGift(msg) {
+  const d = save.gift.day, ready = giftReady();
+  $('#giftGrid').innerHTML = GIFTS.map((g, i) => `<i class="${i < d ? 'got' : i === d && ready ? 'now' : ''}${i === 6 ? ' big' : ''}">Day ${i + 1}<b>${g === 'bundle' ? 'Booster bag' + (save.skins.includes('seaglass') ? '' : ' + jar') : '+' + g}</b>${i < d ? 'Collected' : g === 'bundle' ? '5 boosters' : 'coins'}</i>`).join('');
+  $('#giftTxt').textContent = msg || (ready ? 'Your gift for today is ready!' : 'Come back tomorrow for the next gift. Miss a day and it waits for you.');
+  $('#giftClaim').hidden = !ready;
+}
+$('#giftClaim').onclick = () => {
+  if (!giftReady()) return; const g = GIFTS[save.gift.day]; let msg;
+  if (g === 'bundle') { giveBag(GIFT_BAG); msg = `Booster bag: ${bagText(GIFT_BAG)}.`; if (!save.skins.includes('seaglass')) { save.skins.push('seaglass'); msg += ' And the Sea glass jar is yours!'; } else { save.coins += 150; msg += ' Plus 150 coins.'; } }
+  else { save.coins += g; msg = `+${g} coins!`; }
+  save.gift.day = (save.gift.day + 1) % 7; save.gift.last = today(); persist(); sfx.coin(); hapt.thunk(); updateHud();
+  renderGift(msg); if (g !== 'bundle') flyCoins($('#giftClaim')); renderMenu();
+};
+$('#giftClose').onclick = () => { $('#gift').hidden = true; renderMenu(); };
+
+/* ---------- Sand Festival: Friday to Monday, shells fill a 10-step track ---------- */
+const THEMES = {
+  beach: { name: 'Beach Festival', skin: 'shell' }, market: { name: 'Desert Market Festival', skin: 'market' }, moon: { name: 'Moonlight Festival', skin: 'moon' },
+  ramadan: { name: 'Ramadan Lanterns Festival', skin: 'lantern' }, snow: { name: 'Winter Snow Festival', skin: 'snow' }, blossom: { name: 'Spring Blossom Festival', skin: 'blossom' },
+};
+const RAMADAN = [['2027-02-05', '2027-03-09'], ['2028-01-26', '2028-02-26'], ['2029-01-12', '2029-02-14']];
+const FEST_STEPS = [[3, 'coins', 50], [6, 'hint', 1], [10, 'coins', 80], [15, 'undo', 3], [20, 'reveal', 1], [26, 'coins', 120], [32, 'cup', 1], [40, 'jar', 1], [48, 'coins', 200], [60, 'skin', 0]];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function festNow(now = new Date()) {
+  const dow = now.getDay(), back = { 5: 0, 6: 1, 0: 2, 1: 3 }[dow], active = back !== undefined;
+  const fri = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (active ? back : (dow + 2) % 7)), id = ymd(fri);
+  const end = new Date(fri.getFullYear(), fri.getMonth(), fri.getDate() + 4), ms = end - now, h = Math.max(0, Math.floor(ms / 36e5));
+  const m = fri.getMonth(); let theme = ['beach', 'market', 'moon'][Math.floor(fri.getTime() / 6048e5) % 3];
+  if (RAMADAN.some(([a, b]) => id >= a && id <= b)) theme = 'ramadan'; else if (m === 11 || m === 0) theme = 'snow'; else if (m === 3) theme = 'blossom';
+  return { active, id, theme, left: h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h` };
+}
+function festState() { const F = festNow(); if (save.fest.id !== F.id) save.fest = { id: F.id, shells: 0, got: 0 }; return F; }
+function stepLabel(st, F) { const [, k, v] = st; if (k === 'coins') return `${v} coins`; if (k === 'skin') { const sk = skinOf(THEMES[F.theme].skin); return save.skins.includes(sk.id) && !(save.fest.prize === F.id) ? '300 coins' : `${sk.name} jar`; } return `${BOOST[k]} ×${v}`; }
+// a won level drops shells; passing a step pays its prize at once
+function festWin(n) {
+  const F = festNow(); if (!F.active || save.level < 20) return ''; festState();
+  save.fest.shells += n; const got = [];
+  while (save.fest.got < FEST_STEPS.length && save.fest.shells >= FEST_STEPS[save.fest.got][0]) {
+    const st = FEST_STEPS[save.fest.got], [, k, v] = st; got.push(stepLabel(st, F));
+    if (k === 'coins') save.coins += v; else if (k === 'skin') { const id = THEMES[F.theme].skin; if (save.skins.includes(id)) save.coins += 300; else { save.skins.push(id); save.fest.prize = F.id; } } else giveBag({ [k]: v });
+    save.fest.got++;
+  }
+  persist();
+  const next = FEST_STEPS[save.fest.got];
+  return `<i class="shell"></i> +${n} festival shell${n > 1 ? 's' : ''}` + (got.length ? `. Prize: ${got.join(', ')}!` : next ? ` (${save.fest.shells}/${next[0]})` : '');
+}
+function renderFest() {
+  const F = festState(), T = THEMES[F.theme], last = FEST_STEPS[FEST_STEPS.length - 1][0];
+  $('#festTitle').textContent = T.name; $('#festBar').style.width = Math.min(100, save.fest.shells / last * 100) + '%';
+  $('#festCount').innerHTML = `<i class="shell"></i> ${save.fest.shells} shells · ends in ${F.left}`;
+  $('#festTrack').innerHTML = FEST_STEPS.map((st, i) => `<i class="${i < save.fest.got ? 'got' : ''}"><em>${st[0]}</em><span>${stepLabel(st, F)}</span>${i < save.fest.got ? '✓' : ''}</i>`).join('');
+}
+$('#festPlay').onclick = () => { audio(); startLevel(save.level); };
+$('#festClose').onclick = () => { $('#fest').hidden = true; };
+
 /* ---------- menu, shelf, settings ---------- */
-function hideAll() { for (const id of ['menu', 'win', 'offer', 'stuck', 'tip', 'shelf', 'shop', 'settings', 'how', 'streak']) $('#' + id).hidden = true; $('#hand').hidden = true; $('#tipBox').hidden = true; WINANIM = null; }
-function showMenu() { hideAll(); G = null; $('#top').hidden = true; $('#tools').hidden = true; renderMenu(); $('#menu').hidden = false; }
+function hideAll() { for (const id of ['menu', 'win', 'offer', 'stuck', 'tip', 'shelf', 'shop', 'settings', 'how', 'streak', 'gift', 'fest', 'rushEnd']) $('#' + id).hidden = true; $('#hand').hidden = true; $('#tipBox').hidden = true; WINANIM = null; }
+function showMenu() { hideAll(); G = null; $('#top').hidden = true; $('#tools').hidden = true; renderMenu(); $('#menu').hidden = false; if (giftReady() && save.level >= 3) setTimeout(() => { if (!G && $('#menu').hidden === false) { renderGift(); $('#gift').hidden = false; } }, 500); }
 function renderMenu() {
   $('#playBtn').querySelector('small').textContent = 'LEVEL ' + save.level;
   const L = save.layers || 0, bi = Math.floor(L / 10), b = bottleOf(bi);
@@ -1314,10 +1478,16 @@ function renderMenu() {
   $('#shelfSub').textContent = `${Math.floor(L / 10)} bottle${Math.floor(L / 10) === 1 ? '' : 's'}`;
   $('#dailySub').textContent = save.daily.last === today() ? `Streak ${save.daily.streak}` : 'New today';
   menuB = { b, filled: L % 10 }; updateHud();
+  const ro = save.level >= 15; $('#rushBtn').disabled = !ro; $('#rushSub').textContent = ro ? (save.rush.day === today() && save.rush.wins >= 3 ? 'Just for fun' : 'Triple coins') : 'Level 15';
+  const F = festNow(), fo = F.active && save.level >= 20; $('#festBtn').hidden = !fo; if (fo) $('#festSub').textContent = 'Ends in ' + F.left;
+  $('#giftSub').textContent = 'Day ' + (save.gift.day + 1); $('#giftDot').hidden = !giftReady();
 }
 let menuB = null;
 function drawMenuBottle(t) { if (!menuB) return; const c = $('#menuBottle').getContext('2d'); if (menuB.drawn) return; drawBottle(c, 460, 600, menuB.b, menuB.filled); menuB.drawn = true; }
 $('#playBtn').onclick = () => { audio(); startLevel(save.level); };
+$('#rushBtn').onclick = () => { audio(); if (save.level < 15) { toast('The Rush jar opens at level 15.'); return; } startRush(); };
+$('#giftBtn').onclick = () => { renderGift(); $('#gift').hidden = false; };
+$('#festBtn').onclick = () => { renderFest(); $('#fest').hidden = false; };
 $('#dailyBtn').onclick = () => { audio(); if (save.daily.last === today()) { showStreak(); return; } startLevel(0, true); };
 $('#homeBtn').onclick = () => { if (G && G.pours.length) return; showMenu(); };
 $('#shelfBtn').onclick = () => { renderShelf(); $('#shelf').hidden = false; };
@@ -1335,7 +1505,7 @@ function renderShelf(msg) {
   for (const s of SKINS) {
     const own = save.skins.includes(s.id), el = document.createElement('button'); el.className = 'skin' + (save.skin === s.id ? ' on' : ''); el.dataset.skin = s.id;
     const c = document.createElement('canvas'); c.width = 92; c.height = 140; el.appendChild(c);
-    el.insertAdjacentHTML('beforeend', `${s.name}<small>${save.skin === s.id ? 'In use' : own ? 'Tap to use' : s.pack ? 'Jar pack' : s.cost + ' coins'}</small>`);
+    el.insertAdjacentHTML('beforeend', `${s.name}<small>${save.skin === s.id ? 'In use' : own ? 'Tap to use' : s.pack ? 'Jar pack' : s.event ? 'Festival prize' : s.gift ? 'Day 7 gift' : s.cost + ' coins'}</small>`);
     sk.appendChild(el);
     const keepSkin = save.skin, keepG = G; save.skin = s.id;
     G = keepG || { g: 2.6 }; const gk = G.g; G.g = 2.6;
@@ -1348,6 +1518,8 @@ function renderShelf(msg) {
 $('#skins').addEventListener('click', e => {
   const b = e.target.closest('.skin'); if (!b) return; const s = skinOf(b.dataset.skin);
   if (save.skins.includes(s.id)) { save.skin = s.id; persist(); renderShelf(); return; }
+  if (s.event) { renderShelf(`Win the ${s.name} jar at the end of a ${THEMES[s.event].name}.`); return; }
+  if (s.gift) { renderShelf('Collect 7 daily gifts to get the Sea glass jar.'); return; }
   if (s.pack) { $('#shelf').hidden = true; renderShop('The jar pack has the Crystal and Gold rim jars.'); $('#shop').hidden = false; return; }
   if (save.coins < s.cost) { renderShelf(`You need ${s.cost - save.coins} more coins.`); return; }
   save.coins -= s.cost; save.skins.push(s.id); save.skin = s.id; persist(); sfx.coin(); updateHud(); renderShelf(`${s.name} is yours.`);
@@ -1516,8 +1688,10 @@ function testAd(kind, title) {
 /* ---------- boot ---------- */
 window.addEventListener('resize', resize);
 resize(); renderMenu(); money.init();
+// today's gift greets returning players once the splash has gone
+setTimeout(() => { if (!G && giftReady() && save.level >= 3 && !$('#menu').hidden) { renderGift(); $('#gift').hidden = false; } }, 3600);
 requestAnimationFrame(frame);
-window.__sj = { TEST, sfx, get G() { return G; }, SJ, SEEDS, save, startLevel, pour, stateOf, showMenu, persist, layout, jarAt };
+window.__sj = { TEST, sfx, get G() { return G; }, SJ, SEEDS, save, startLevel, startRush, festNow, renderGift, renderFest, pour, stateOf, showMenu, persist, layout, jarAt };
 })();
 </script>
 </body>
