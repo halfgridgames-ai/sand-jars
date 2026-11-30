@@ -50,6 +50,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .track i span{flex:1}.track i em{font-style:normal;font-weight:900;color:#a07a50;font-size:13px}
 .track i.got{background:#cfe9d9}.track i.got em{color:#2a8a5f}
 .bar{height:12px;border-radius:6px;background:var(--panel-d);overflow:hidden}.bar div{height:100%;background:linear-gradient(90deg,#f7c64a,#ef8a5b)}
+.room{display:flex;flex-direction:column;gap:6px;background:var(--panel-d);border-radius:16px;padding:10px}.room b{font-family:var(--display);font-weight:400;font-size:19px;color:var(--dusk)}.room small{font-weight:800;color:#7a6680}
+.room .five{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.room .five canvas{width:100%;height:auto;aspect-ratio:144/200}
+.room.locked{opacity:.5}
+.bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bgs button{border-radius:12px;padding:0;overflow:hidden;background:#000;aspect-ratio:3/4;position:relative;font-weight:900;font-size:11px;color:#fff}.bgs canvas{width:100%;height:100%;display:block}.bgs span{position:absolute;left:0;right:0;bottom:0;padding:4px;background:rgba(0,0,0,.45)}.bgs .on{outline:3px solid var(--mint)}.bgs [disabled] span{background:rgba(0,0,0,.7)}
+.saver{background:linear-gradient(135deg,#fff3c4,#ffe0b0);border:2px solid #f2b632}
+.tlink{background:none;box-shadow:none;color:#3c66b8;font-weight:900;font-size:14px;padding:4px;text-decoration:underline}
 #winFest{font-size:14px;font-weight:900;color:#a0603a;min-height:0}
 .shell{display:inline-block;width:18px;height:18px;vertical-align:-3px;background:radial-gradient(circle at 50% 90%,#ffd9cf,#f29a8a 70%);clip-path:polygon(50% 100%,0 35%,12% 12%,32% 2%,50% 0,68% 2%,88% 12%,100% 35%)}
 .tool{pointer-events:auto;position:relative;width:64px;height:64px;border-radius:20px;background:var(--cream);box-shadow:0 4px 0 #c99a6a,0 8px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:11px}
@@ -204,10 +210,21 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
 </div></div>
 
 <div id="stuck" class="layer" hidden><div class="card">
-  <h2>No pours left</h2>
-  <p>Every jar is blocked. Undo a pour, add a jar, or start the level again.</p>
-  <button class="btn ad" id="stuckJar"><span class="adIco">AD</span>Add a jar</button>
-  <div class="row"><button class="btn" id="stuckUndo">Undo</button><button class="btn" id="stuckRestart">Restart</button></div>
+  <h2>Out of room?</h2>
+  <p id="stuckTxt">No pours are left. Here are a few ways out.</p>
+  <button class="btn ad" id="stuckJar"><span class="adIco">AD</span><span id="stuckJarTxt">Free extra jar</span></button>
+  <button class="btn coinbtn" id="stuckCoins"><i class="coin"></i><span id="stuckCoinsTxt">Add a jar · 120</span></button>
+  <div class="item saver" id="saver" hidden><div class="txt"><b id="saverName">Sand Saver</b><span id="saverDesc"></span></div><button class="buy" id="saverBuy">£1.99</button></div>
+  <div class="row"><button class="btn" id="stuckUndo">Undo (free)</button><button class="btn" id="stuckRestart">Restart</button></div>
+  <button class="tlink" id="stuckClose">Not now</button>
+</div></div>
+
+<div id="starter" class="layer" hidden><div class="card">
+  <h2>Starter Pack</h2>
+  <p>A one-time welcome bundle, here for 48 hours.</p>
+  <div class="item saver"><div class="txt"><b>1,000 coins, 3 extra jars, 3 Reveals</b><span>Plus the Sea glass jar style.</span></div></div>
+  <button class="btn go" id="starterBuy">£1.99</button>
+  <button class="tlink" id="starterNo">No thanks</button>
 </div></div>
 
 <div id="gift" class="layer" hidden><div class="card">
@@ -215,6 +232,7 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
   <p id="giftTxt">A gift for every day you play. Miss a day and it waits for you.</p>
   <div class="gifts" id="giftGrid"></div>
   <button class="btn go" id="giftClaim">Collect</button>
+  <button class="btn ad" id="giftDouble" hidden><span class="adIco">AD</span>Double it</button>
   <button class="btn" id="giftClose">Close</button>
 </div></div>
 
@@ -243,9 +261,11 @@ h3{margin:6px 0 0;font-family:var(--display);font-weight:400;font-size:20px;colo
 </div></div>
 
 <div id="shelf" class="layer" hidden><div class="card">
-  <h2>Your shelf</h2>
-  <p>Every level adds a layer of sand to a souvenir bottle. Ten layers finish it.</p>
+  <h2>Your rooms</h2>
+  <p>Every level adds a layer of sand to a bottle. 10 layers finish a bottle, and 5 bottles finish a room. Each room unlocks a backdrop and a jar style.</p>
   <div id="shelfGrid"></div>
+  <h3>Backdrops</h3>
+  <div class="bgs" id="bgs"></div>
   <h3>Jar styles</h3>
   <div class="skins" id="skins"></div>
   <p id="skinMsg" style="font-size:13px;min-height:1em"></p>
@@ -313,7 +333,7 @@ const ruOf = J => ((J && J.cap) || CAP) * RPU * SC + 18 * SC;
 /* ---------- save ---------- */
 const KEY = 'sandjars.v1';
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-const save = Object.assign({ level: 1, coins: 100, sound: true, vibe: true, noAds: false, tx: [], skin: 'classic', skins: ['classic'], seen: {}, daily: { last: '', streak: 0, best: 0, week: [] }, sinceAd: 0, consent: false, bag: { undo: 0, jar: 0, reveal: 0, cup: 0, hint: 2 }, granted: {}, gift: { day: 0, last: '' }, fest: { id: '', shells: 0, got: 0 }, rush: { day: '', wins: 0, plays: 0 } }, load());
+const save = Object.assign({ level: 1, coins: 100, sound: true, vibe: true, noAds: false, tx: [], skin: 'classic', skins: ['classic'], seen: {}, daily: { last: '', streak: 0, best: 0, week: [] }, sinceAd: 0, consent: false, bag: { undo: 0, jar: 0, reveal: 0, cup: 0, hint: 2 }, granted: {}, gift: { day: 0, last: '' }, fest: { id: '', shells: 0, got: 0 }, rush: { day: '', wins: 0, plays: 0 }, bg: 'dunes', freeAds: { day: '', n: 0 }, saver: { day: '', flip: 0 }, paidAt: 0, starterAt: 0 }, load());
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------- colours ---------- */
@@ -334,6 +354,12 @@ const SKINS = [
   { id: 'crystal', name: 'Crystal', lid: 'crystal', tint: 'rgba(200,190,255,.16)', rim: '#efeaff', pack: true },
   { id: 'gold', name: 'Gold rim', lid: 'gold', tint: 'rgba(255,230,150,.12)', rim: '#ffe7a3', pack: true },
   { id: 'seaglass', name: 'Sea glass', lid: 'seaglass', tint: 'rgba(150,230,210,.18)', rim: '#d8fff4', gift: true },
+  { id: 'driftwood', name: 'Driftwood', lid: 'driftwood', tint: 'rgba(200,230,240,.12)', rim: '#eef8fb', room: 'beach' },
+  { id: 'brass', name: 'Brass', lid: 'brass', tint: 'rgba(255,200,120,.12)', rim: '#ffe9c4', room: 'market' },
+  { id: 'beacon', name: 'Beacon', lid: 'beacon', tint: 'rgba(200,220,255,.12)', rim: '#ffffff', room: 'lighthouse' },
+  { id: 'moonstone', name: 'Moonstone', lid: 'moonstone', tint: 'rgba(190,200,255,.18)', rim: '#eef0ff', room: 'garden' },
+  { id: 'palace', name: 'Palace', lid: 'palace', tint: 'rgba(120,220,200,.14)', rim: '#e4fff8', room: 'oasis' },
+  { id: 'frost', name: 'Frost', lid: 'frost', tint: 'rgba(220,240,255,.22)', rim: '#ffffff', room: 'cabin' },
   { id: 'shell', name: 'Seashell', lid: 'shell', tint: 'rgba(255,210,200,.14)', rim: '#fff0ea', event: 'beach' },
   { id: 'market', name: 'Spice market', lid: 'market', tint: 'rgba(255,200,120,.14)', rim: '#ffe6c2', event: 'market' },
   { id: 'moon', name: 'Moonlight', lid: 'moon', tint: 'rgba(170,180,255,.18)', rim: '#e6e9ff', event: 'moon' },
@@ -539,23 +565,57 @@ function resize() {
   bgCv = null; if (G) layout();
 }
 const BG_IMG = new Image(); BG_IMG.src = '/*@BG*/'; BG_IMG.onload = () => { bgCv = null; };
+// rooms hold 5 bottles (50 levels); finishing one unlocks its backdrop and jar style
+const ROOMS = [
+  { id: 'beach', name: 'Beach Hut', grade: ['#2fb0c0', '#ffd7a0'], k: 0.42, fx: 'spray' },
+  { id: 'market', name: 'Desert Market', grade: ['#c0602a', '#ffbf70'], k: 0.38, fx: 'dust' },
+  { id: 'lighthouse', name: 'Lighthouse', grade: ['#1d3a78', '#ff9f7a'], k: 0.5, fx: 'beam' },
+  { id: 'garden', name: 'Moon Garden', grade: ['#2a1f78', '#5fc39a'], k: 0.55, fx: 'fireflies' },
+  { id: 'oasis', name: 'Oasis Palace', grade: ['#138f86', '#ffd27a'], k: 0.42, fx: 'sparkle' },
+  { id: 'cabin', name: 'Snow Cabin', grade: ['#7fa8d8', '#f4f8ff'], k: 0.55, fx: 'snow' },
+];
+const roomsDone = () => Math.floor(Math.floor((save.layers || 0) / 10) / 5);
+const bgOf = id => ROOMS.find(r => r.id === id);
+function paintBackdrop(c, w, h, room) {
+  if (BG_IMG.complete && BG_IMG.naturalWidth) {
+    const s = Math.max(w / BG_IMG.naturalWidth, h / BG_IMG.naturalHeight), iw = BG_IMG.naturalWidth * s, ih = BG_IMG.naturalHeight * s;
+    c.imageSmoothingQuality = 'high'; c.drawImage(BG_IMG, (w - iw) / 2, h - ih, iw, ih);
+  } else {
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#4a2f7a'); sky.addColorStop(0.45, '#b2678f'); sky.addColorStop(0.8, '#f2b08a'); sky.addColorStop(1, '#c9785e');
+    c.fillStyle = sky; c.fillRect(0, 0, w, h);
+  }
+  if (room) { // re-colour the painting: the room's sky up top, its warm light low down
+    const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, room.grade[0]); gr.addColorStop(1, room.grade[1]);
+    c.save(); c.globalAlpha = room.k; c.globalCompositeOperation = 'color'; c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'soft-light'; c.globalAlpha = room.k * 0.8; c.fillRect(0, 0, w, h); c.restore();
+  }
+}
 function drawBackground() {
   bgCv = document.createElement('canvas'); bgCv.width = cv.width; bgCv.height = cv.height; const c = bgCv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (BG_IMG.complete && BG_IMG.naturalWidth) {
-    // cover the screen, anchored to the bottom so the dunes always show
-    const s = Math.max(W / BG_IMG.naturalWidth, H / BG_IMG.naturalHeight), iw = BG_IMG.naturalWidth * s, ih = BG_IMG.naturalHeight * s;
-    c.imageSmoothingQuality = 'high'; c.drawImage(BG_IMG, (W - iw) / 2, H - ih, iw, ih);
-  } else {
-    const sky = c.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#4a2f7a'); sky.addColorStop(0.45, '#b2678f'); sky.addColorStop(0.8, '#f2b08a'); sky.addColorStop(1, '#c9785e');
-    c.fillStyle = sky; c.fillRect(0, 0, W, H);
-  }
+  // cover the screen, anchored to the bottom so the dunes always show; the chosen room re-colours it
+  paintBackdrop(c, W, H, bgOf(save.bg));
   // soft vignette keeps the eye on the jars
   const v = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.8);
   v.addColorStop(0, 'rgba(30,12,40,0)'); v.addColorStop(1, 'rgba(30,12,40,.38)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
 }
 const STARS = Array.from({ length: 46 }, (_, k) => { const r = SJ.rng(k + 11); return [r(), r() * 0.3, 0.5 + r() * 1.1, r() * 6.28, 0.6 + r() * 1.4]; });
+// each backdrop has its own drifting life: stars, sea spray, dust, a lighthouse beam, fireflies, sparkles or snow
 function drawStars(t) {
+  const fx = (bgOf(save.bg) || {}).fx;
+  if (fx === 'beam') { const a = Math.sin(t / 2600), x0 = W * 0.82, y0 = H * 0.34; ctx.save(); ctx.globalAlpha = 0.16 + 0.1 * Math.abs(a); const gr = ctx.createLinearGradient(x0, y0, x0 + a * W, y0 - H * 0.08); gr.addColorStop(0, 'rgba(255,240,200,.9)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + a * W * 1.1, y0 - H * 0.16); ctx.lineTo(x0 + a * W * 1.1, y0 + H * 0.02); ctx.fill(); ctx.restore(); }
+  if (fx === 'snow' || fx === 'spray' || fx === 'dust' || fx === 'fireflies' || fx === 'sparkle') {
+    for (let k = 0; k < STARS.length; k++) {
+      const [x, y, rad, ph, sp] = STARS[k]; let px, py, a, col = '#ffffff', r = rad;
+      if (fx === 'snow') { px = ((x * W + Math.sin(t / 1400 + ph) * 18) % W + W) % W; py = ((y * 3.3 * H + t / 40 * sp) % (H + 20)) - 10; a = 0.75; r = rad * 1.3; }
+      else if (fx === 'spray') { px = x * W; py = H * 0.55 + y * H * 1.2 - ((t / 70 * sp) % (H * 0.5)); a = 0.25 + 0.3 * Math.sin(t / 500 + ph) ** 2; col = '#e8ffff'; }
+      else if (fx === 'dust') { px = ((x * W + t / 60 * sp) % (W + 20)) - 10; py = H * 0.25 + y * H * 2; a = 0.22; col = '#ffd9a0'; r = rad * 0.9; }
+      else if (fx === 'fireflies') { px = x * W + Math.sin(t / 1700 * sp + ph) * 26; py = H * 0.3 + y * H * 2 + Math.cos(t / 1300 * sp + ph) * 18; a = 0.3 + 0.6 * Math.max(0, Math.sin(t / 600 * sp + ph)); col = '#d8ff9a'; r = rad * 1.2; }
+      else { px = x * W; py = y * H * 2.2; a = Math.max(0, Math.sin(t / 420 * sp + ph)) ** 6; col = '#fff3c4'; r = rad * 1.8; }
+      ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1; return;
+  }
   for (const [x, y, rad, ph, sp] of STARS) { const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t / 700 * sp + ph)); ctx.globalAlpha = a; ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.arc(x * W, y * H, rad, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
 }
@@ -908,7 +968,7 @@ function afterPour(P) {
   { const st = stateOf(); G.jars.forEach((J, i) => { if (J.lock >= 0 && !J.opened && !SJ.locked(st, i)) { J.opened = true; J.unlockT = 1; setTimeout(() => { if (G) { sfx.cork(2); sparkle(J); } }, 200); } }); }
   if (B.units.length && SJ.isDone(stateOf(), P.b) && !B.cork) { B.cork = 0.001; G.corks = (G.corks || 0) + 1; sfx.cork(G.corks - 1); hapt.thunk(); G.combo = (G.lastCork === G.moves - 1 ? (G.combo || 0) + 1 : 0); G.lastCork = G.moves; if (G.combo) sfx.combo(G.combo); setTimeout(() => { if (G && B.cork) { B.sq = 1; B.glow = 1; B.sweep = 1; B.jump = 1; sparkle(B); flyPinch(B, B.units[0]); } }, 260); }
   if (!G.pours.length && SJ.solved(stateOf()) && !G.won) { G.won = true; const g0 = G; setTimeout(() => { if (G === g0) { G.hopT = 0; confetti(); } }, 300); setTimeout(() => { if (G === g0) win(); }, 1000); return; }
-  if (!G.pours.length && !G.won && SJ.moves(stateOf(), false).length === 0) setTimeout(() => { if (G && !G.won && !G.pours.length) $('#stuck').hidden = false; }, 500);
+  if (!G.pours.length && !G.won && SJ.moves(stateOf(), false).length === 0) setTimeout(() => { if (G && !G.won && !G.pours.length && !G.jars.some(J => J.busy)) showStuck(); }, 500);
 }
 // the bowl's sand turns to the new colour in a spiral, grain by grain, while the bowl swirls
 function stepMix(J, i, dt) {
@@ -980,7 +1040,7 @@ function drawJar(J, i, x, y, ang, t) {
   // sand, kept roughly level while the jar tips
   ctx.save(); jarShape(ctx, g, J); ctx.clip();
   // the sand flows inside the tipped jar (a little per frame, so it lags and slides like real sand)
-  if (G && G.jars.includes(J) && (Math.abs(ang) > 0.05 || J.sand.loose)) { relax(J.sand, Math.abs(ang) > 0.05 ? 700 : 500, ang); if (Math.abs(ang) > 0.05) J.sand.loose = true; }
+  if (G && G.jars && G.jars.includes(J) && (Math.abs(ang) > 0.05 || J.sand.loose)) { relax(J.sand, Math.abs(ang) > 0.05 ? 700 : 500, ang); if (Math.abs(ang) > 0.05) J.sand.loose = true; }
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(jarImage(J.sand, J.hide), -CU / 2 * g, 6 * g, CU * g, RU * g);
   if (J.hide > 0) {
@@ -1112,13 +1172,14 @@ function drawTwistsOver(J, i, t) {
 }
 function drawLid(kind, nw, g, dy, J) {
   const w = nw * 2 + 2 * g, x = -w / 2, y = -4.2 * g + dy;
-  const cols = { cork: ['#d39a62', '#b77b45'], metal: ['#c9ccd6', '#8d93a4'], wood: ['#9a6844', '#6e4a30'], wax: ['#d9566a', '#a53a4e'], crystal: ['#cbbdff', '#8d7ae0'], gold: ['#f7c64a', '#c98a12'], seaglass: ['#9fe3cf', '#4fa38c'], shell: ['#ffd9cf', '#e89a8a'], market: ['#e7a64a', '#9a5a1a'], moon: ['#b3bcff', '#5a63b8'], lantern: ['#f2c14e', '#b0302a'], snow: ['#f4fbff', '#9fc0d8'], blossom: ['#ffc4dd', '#d9739e'] }[kind] || ['#d39a62', '#b77b45'];
+  const cols = { cork: ['#d39a62', '#b77b45'], metal: ['#c9ccd6', '#8d93a4'], wood: ['#9a6844', '#6e4a30'], wax: ['#d9566a', '#a53a4e'], crystal: ['#cbbdff', '#8d7ae0'], gold: ['#f7c64a', '#c98a12'], seaglass: ['#9fe3cf', '#4fa38c'], shell: ['#ffd9cf', '#e89a8a'], market: ['#e7a64a', '#9a5a1a'], moon: ['#b3bcff', '#5a63b8'], lantern: ['#f2c14e', '#b0302a'], snow: ['#f4fbff', '#9fc0d8'], blossom: ['#ffc4dd', '#d9739e'], driftwood: ['#c8b49a', '#8a7458'], brass: ['#e8b85a', '#9a6a1a'], beacon: ['#ef5b4f', '#a8302a'], moonstone: ['#d4dbff', '#7a84c8'], palace: ['#3fbfa8', '#1f7a6a'], frost: ['#f0f9ff', '#8ab4d0'] }[kind] || ['#d39a62', '#b77b45'];
   if (kind === 'wax') { ctx.fillStyle = cols[0]; ctx.beginPath(); ctx.ellipse(0, y + 2.5 * g, w * 0.55, 2.8 * g, 0, 0, 7); ctx.fill(); ctx.fillStyle = cols[1]; ctx.beginPath(); ctx.arc(0, y + 2.5 * g, 1.8 * g, 0, 7); ctx.fill(); return; }
   ctx.fillStyle = cols[1]; rr(ctx, x, y + 1.2 * g, w, 3.6 * g, 1.2 * g); ctx.fill();
   ctx.fillStyle = cols[0]; rr(ctx, x, y, w, 3.2 * g, 1.2 * g); ctx.fill();
   if (kind === 'cork') { ctx.fillStyle = 'rgba(90,50,20,.35)'; for (let k = 0; k < 7; k++) { ctx.fillRect(x + ((k * 37) % 10) / 10 * w, y + ((k * 53) % 10) / 10 * 2.6 * g, 0.6 * g, 0.6 * g); } }
   if (kind === 'moon' || kind === 'snow' || kind === 'lantern' || kind === 'blossom') { ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + w * (0.25 + k * 0.25), y + 1.4 * g, 0.55 * g, 0, 7); ctx.fill(); } }
-  if (kind === 'metal' || kind === 'gold' || kind === 'seaglass') { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + w * 0.1, y + 0.6 * g, w * 0.5, 0.6 * g); }
+  if (kind === 'beacon') { ctx.fillStyle = '#fff'; ctx.fillRect(x + w * 0.33, y, w * 0.34, 3.2 * g); }
+  if (kind === 'metal' || kind === 'gold' || kind === 'seaglass' || kind === 'brass' || kind === 'frost') { ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + w * 0.1, y + 0.6 * g, w * 0.5, 0.6 * g); }
 }
 function drawShelves() {
   const g = G.g;
@@ -1267,7 +1328,8 @@ function doUndo() {
   G.jars.forEach((J, i) => { J.crust = h.crust ? h.crust[i] || 0 : 0; J.crumble = 0; J.flipPending = false; if (J.glass) J.sand = newJarSand(J.units, J.cap); if (J.lock >= 0) { J.opened = !SJ.locked(st, i); J.unlockT = 0; } });
   G.sel = -1; G.hint = null; sfx.drop();
 }
-$('#restartBtn').onclick = () => { if (!G || G.won || G.pours.length) return; if (G.rush) { startRush(); return; } startLevel(G.n, G.daily); };
+const RETRIED = {};
+$('#restartBtn').onclick = () => { if (!G || G.won || G.pours.length) return; if (G.rush) { startRush(); return; } RETRIED[G.daily ? 'd' : G.n] = 1; startLevel(G.n, G.daily); };
 $('#jarBtn').onclick = () => { if (!G || G.won || G.extra) return; if (save.bag.jar > 0) { save.bag.jar--; persist(); addJar(); return; } offer('jar'); };
 $('#cupBtn').onclick = () => { if (!G || G.won) return; if (G.cup) { toast('One side cup per level.'); return; } if (save.bag.cup > 0) { save.bag.cup--; persist(); addCup(); return; } offer('cup'); };
 $('#revealBtn').onclick = () => { if (!G || G.won) return; if (!G.jars.some(J => J.hide > 0)) { toast('Nothing is covered right now.'); return; } if (save.bag.reveal > 0) { save.bag.reveal--; persist(); reveal(); return; } offer('reveal'); };
@@ -1300,9 +1362,28 @@ function offer(kind, arg) {
 $('#offerAd').onclick = async () => { const o = OFFERS[offerKind]; $('#offer').hidden = true; const ok = await money.rewarded(o[0]); if (ok) o[3](offerArg); else toast('The ad needs to finish to get the reward.'); };
 $('#offerCoins').onclick = () => { const o = OFFERS[offerKind]; if (save.coins < o[2]) return; save.coins -= o[2]; persist(); $('#offer').hidden = true; sfx.coin(); o[3](offerArg); updateHud(); };
 $('#offerNo').onclick = () => { $('#offer').hidden = true; };
-$('#stuckJar').onclick = async () => { $('#stuck').hidden = true; if (G.extra) { toast('You already added a jar. Try undo.'); return; } const ok = await money.rewarded('Add a jar'); if (ok) addJar(); else $('#stuck').hidden = false; };
+// out of room: a free jar for an ad, a jar from the bag or for coins, a free undo; from level 25 a saver bundle at most once a day
+function showStuck() {
+  const useCup = G.extra && !G.cup, k = useCup ? 'cup' : 'jar', none = G.extra && G.cup;
+  $('#stuckJar').hidden = none || G.stuckAd; $('#stuckJarTxt').textContent = useCup ? 'Free side cup' : 'Free extra jar';
+  $('#stuckCoins').hidden = none; $('#stuckCoinsTxt').textContent = save.bag[k] > 0 ? `Use ${useCup ? 'a side cup' : 'a jar'} from your bag (${save.bag[k]})` : `${useCup ? 'Side cup' : 'Add a jar'} · ${OFFERS[k][2]}`;
+  $('#stuckCoins').querySelector('.coin').hidden = save.bag[k] > 0; $('#stuckCoins').disabled = save.bag[k] <= 0 && save.coins < OFFERS[k][2];
+  $('#stuckUndo').disabled = !G.hist.length;
+  const sv = !G.daily && !G.rush && save.level >= 25 && save.saver.day !== today(), p = findProduct(save.saver.flip % 2 ? 'big_sand_saver' : 'sand_saver');
+  $('#saver').hidden = !sv; if (sv) { save.saver.day = today(); save.saver.flip++; persist(); $('#saverName').textContent = p.name; $('#saverDesc').textContent = p.desc; $('#saverBuy').textContent = money.price(p); $('#saverBuy').dataset.id = p.id; }
+  $('#stuckTxt').textContent = none ? 'No pours are left. Undo a pour or start again.' : 'No pours are left. Here are a few ways out.';
+  $('#stuck').hidden = false;
+}
+const stuckUse = () => { const k = G.extra && !G.cup ? 'cup' : 'jar'; k === 'cup' ? addCup() : addJar(); };
+$('#stuckJar').onclick = async () => { $('#stuck').hidden = true; const ok = await money.rewarded('Free extra jar'); if (ok && G) { G.stuckAd = true; stuckUse(); } else if (G) showStuck(); };
+$('#stuckCoins').onclick = () => { const k = G.extra && !G.cup ? 'cup' : 'jar'; if (save.bag[k] > 0) save.bag[k]--; else { if (save.coins < OFFERS[k][2]) return; save.coins -= OFFERS[k][2]; sfx.coin(); } persist(); $('#stuck').hidden = true; stuckUse(); updateHud(); };
+$('#saverBuy').onclick = async () => { const p = findProduct($('#saverBuy').dataset.id); $('#saverBuy').disabled = true; const msg = await money.buy(p); $('#saverBuy').disabled = false; $('#stuck').hidden = true; if (msg) toast(msg, 3000); updateHud(); };
 $('#stuckUndo').onclick = () => { $('#stuck').hidden = true; if (G.hist.length) doUndo(); };
-$('#stuckRestart').onclick = () => { $('#stuck').hidden = true; startLevel(G.n, G.daily); };
+$('#stuckRestart').onclick = () => { $('#stuck').hidden = true; RETRIED[G.daily ? 'd' : G.n] = 1; if (G.rush) startRush(); else startLevel(G.n, G.daily); };
+$('#stuckClose').onclick = () => { $('#stuck').hidden = true; };
+// the Starter Pack: offered once after level 10, for 48 hours
+$('#starterBuy').onclick = async () => { $('#starter').hidden = true; const msg = await money.buy(findProduct('starter_pack')); if (msg) toast(msg, 3000); };
+$('#starterNo').onclick = () => { $('#starter').hidden = true; };
 
 /* ---------- winning ---------- */
 let WINANIM = null;
@@ -1321,11 +1402,13 @@ function win() {
   save.layers = (save.layers || 0) + 1; persist();
   const L = save.layers, bi = Math.floor((L - 1) / 10), layerIdx = (L - 1) % 10, b = bottleOf(bi);
   $('#winTitle').textContent = daily ? 'Daily jar done!' : rush ? 'Rush jar beaten!' : hard ? 'Hard level beaten!' : ['Sorted!', 'Lovely pour!', 'So tidy!', 'Perfect!'][n % 4];
-  $('#winSub').textContent = layerIdx === 9 ? `${b.name} is finished. It's on your shelf.` : `${b.name} · layer ${layerIdx + 1} of 10`;
+  let roomMsg = '';
+  if (layerIdx === 9 && L % 50 === 0 && L / 50 <= ROOMS.length) { const R = ROOMS[L / 50 - 1], sk = SKINS.find(x => x.room === R.id); if (!save.skins.includes(sk.id)) save.skins.push(sk.id); save.bg = R.id; bgCv = null; persist(); roomMsg = ` ${R.name} is finished! Its backdrop and the ${sk.name} jar are yours.`; }
+  $('#winSub').textContent = (layerIdx === 9 ? `${b.name} is finished. It's on your shelf.` : `${b.name} · layer ${layerIdx + 1} of 10`) + roomMsg;
   countUp($('#winCoins'), coins); $('#tripleBtn').hidden = false; $('#tripleBtn').disabled = false;
   $('#tripleBtn').lastChild.textContent = `Collect ×3`;
   G.winCoins = coins;
-  $('#winFest').hidden = !fest; if (fest) $('#winFest').innerHTML = fest;
+  $('#winFest').hidden = !fest; if (fest) { $('#winFest').innerHTML = fest + ' <button class="tlink" id="shellAd">Double shells (ad)</button>'; G.lastShells = daily ? 3 : rush ? 2 : hard ? 2 : 1; }
   $('#nextBtn').textContent = daily || rush ? 'Done' : 'Next level';
   $('#win').hidden = false; const h2 = $('#winTitle'); h2.classList.remove('bounce'); void h2.offsetWidth; h2.classList.add('bounce');
   updateHud(); drawMini();
@@ -1361,14 +1444,18 @@ function stepWin(t) {
   if (s >= 1 && !W2.ding) { W2.ding = true; sfx.win(); }
   if (s >= 1 && t - W2.t1 > 2600) WINANIM = null;
 }
+$('#winFest').addEventListener('click', async e => { if (!e.target.closest('#shellAd') || !G) return; e.target.disabled = true; const ok = await money.rewarded('Double festival shells'); if (ok && G) $('#winFest').innerHTML = festWin(G.lastShells).replace('+', 'Doubled: +'); else e.target.disabled = false; });
 $('#tripleBtn').onclick = async () => {
   $('#tripleBtn').disabled = true; const ok = await money.rewarded('Collect triple coins');
   if (ok) { save.coins += G.winCoins * 2; persist(); $('#winCoins').textContent = '+' + G.winCoins * 3; $('#tripleBtn').hidden = true; sfx.coin(); updateHud(); }
   else $('#tripleBtn').disabled = false;
 };
 $('#nextBtn').onclick = () => {
-  const daily = G && G.daily, rush = G && G.rush, n = G ? G.n : 1;
-  money.interstitial(n).then(() => {
+  const daily = G && G.daily, rush = G && G.rush, n = G ? G.n : 1, retried = !!RETRIED[daily ? 'd' : n];
+  if (n === 10 && !daily && !rush && !save.starterAt) { save.starterAt = Date.now(); persist(); }
+  const showStarter = n === 10 && !daily && !rush && starterLive() && !save.seen.starter;
+  money.interstitial(daily || rush ? 0 : n, retried).then(() => {
+    if (showStarter) { save.seen.starter = 1; persist(); setTimeout(() => { $('#starterBuy').textContent = money.price(findProduct('starter_pack')); $('#starter').hidden = false; }, 600); }
     if (rush) showMenu();
     else if (daily) { showMenu(); if (save.daily.streak > 0) showStreak(); }
     else startLevel(n + 1);
@@ -1404,9 +1491,9 @@ function stepRush(dt) {
   if (!$('#tip').hidden || !$('#offer').hidden || !$('#ad').hidden || !$('#stuck').hidden) return;   // the clock waits for open windows
   const before = Math.ceil(G.left); G.left -= dt; const now = Math.ceil(G.left);
   if (now !== before) { const l = $('#lvl'); l.textContent = 'Rush ' + mmss(G.left); l.className = now <= 10 ? 'rush late' : 'rush'; if (now <= 10 && now > 0) { sfx.tick(); hapt.tick(); } }
-  if (G.left <= 0 && !G.pours.length) { G.over = true; G.sel = -1; sfx.nope(); hapt.thunk(); setTimeout(() => { if (G && G.over) $('#rushEnd').hidden = false; }, 400); }
+  if (G.left <= 0 && !G.pours.length) { G.over = true; G.sel = -1; sfx.nope(); hapt.thunk(); setTimeout(() => { if (G && G.over) { $('#rushMore').hidden = !!G.rushAd; $('#rushEnd').hidden = false; } }, 400); }
 }
-$('#rushMore').onclick = async () => { $('#rushEnd').hidden = true; const ok = await money.rewarded('30 more seconds'); if (ok && G) { G.left = 30; G.over = false; $('#lvl').textContent = 'Rush 0:30'; } else $('#rushEnd').hidden = false; };
+$('#rushMore').onclick = async () => { $('#rushEnd').hidden = true; const ok = await money.rewarded('30 more seconds'); if (ok && G) { G.rushAd = true; G.left = 30; G.over = false; $('#lvl').textContent = 'Rush 0:30'; } else $('#rushEnd').hidden = false; };
 $('#rushAgain').onclick = () => startRush();
 $('#rushMenu').onclick = () => showMenu();
 
@@ -1417,15 +1504,16 @@ function renderGift(msg) {
   const d = save.gift.day, ready = giftReady();
   $('#giftGrid').innerHTML = GIFTS.map((g, i) => `<i class="${i < d ? 'got' : i === d && ready ? 'now' : ''}${i === 6 ? ' big' : ''}">Day ${i + 1}<b>${g === 'bundle' ? 'Booster bag' + (save.skins.includes('seaglass') ? '' : ' + jar') : '+' + g}</b>${i < d ? 'Collected' : g === 'bundle' ? '5 boosters' : 'coins'}</i>`).join('');
   $('#giftTxt').textContent = msg || (ready ? 'Your gift for today is ready!' : 'Come back tomorrow for the next gift. Miss a day and it waits for you.');
-  $('#giftClaim').hidden = !ready;
+  $('#giftClaim').hidden = !ready; $('#giftDouble').hidden = ready || !save.gift.dbl || save.gift.dbl.day !== today() || save.gift.dbl.used;
 }
 $('#giftClaim').onclick = () => {
   if (!giftReady()) return; const g = GIFTS[save.gift.day]; let msg;
   if (g === 'bundle') { giveBag(GIFT_BAG); msg = `Booster bag: ${bagText(GIFT_BAG)}.`; if (!save.skins.includes('seaglass')) { save.skins.push('seaglass'); msg += ' And the Sea glass jar is yours!'; } else { save.coins += 150; msg += ' Plus 150 coins.'; } }
-  else { save.coins += g; msg = `+${g} coins!`; }
+  else { save.coins += g; msg = `+${g} coins!`; save.gift.dbl = { day: today(), coins: g, used: false }; }
   save.gift.day = (save.gift.day + 1) % 7; save.gift.last = today(); persist(); sfx.coin(); hapt.thunk(); updateHud();
   renderGift(msg); if (g !== 'bundle') flyCoins($('#giftClaim')); renderMenu();
 };
+$('#giftDouble').onclick = async () => { const D = save.gift.dbl; if (!D || D.used || D.day !== today()) return; const ok = await money.rewarded('Double your gift'); if (ok) { D.used = true; save.coins += D.coins; persist(); sfx.coin(); updateHud(); renderGift(`Doubled! +${D.coins} more coins.`); } };
 $('#giftClose').onclick = () => { $('#gift').hidden = true; renderMenu(); };
 
 /* ---------- Sand Festival: Friday to Monday, shells fill a 10-step track ---------- */
@@ -1469,7 +1557,7 @@ $('#festPlay').onclick = () => { audio(); startLevel(save.level); };
 $('#festClose').onclick = () => { $('#fest').hidden = true; };
 
 /* ---------- menu, shelf, settings ---------- */
-function hideAll() { for (const id of ['menu', 'win', 'offer', 'stuck', 'tip', 'shelf', 'shop', 'settings', 'how', 'streak', 'gift', 'fest', 'rushEnd']) $('#' + id).hidden = true; $('#hand').hidden = true; $('#tipBox').hidden = true; WINANIM = null; }
+function hideAll() { for (const id of ['menu', 'win', 'offer', 'stuck', 'tip', 'shelf', 'shop', 'settings', 'how', 'streak', 'gift', 'fest', 'rushEnd', 'starter']) $('#' + id).hidden = true; $('#hand').hidden = true; $('#tipBox').hidden = true; WINANIM = null; }
 function showMenu() { hideAll(); G = null; $('#top').hidden = true; $('#tools').hidden = true; renderMenu(); $('#menu').hidden = false; if (giftReady() && save.level >= 3) setTimeout(() => { if (!G && $('#menu').hidden === false) { renderGift(); $('#gift').hidden = false; } }, 500); }
 function renderMenu() {
   $('#playBtn').querySelector('small').textContent = 'LEVEL ' + save.level;
@@ -1493,19 +1581,28 @@ $('#homeBtn').onclick = () => { if (G && G.pours.length) return; showMenu(); };
 $('#shelfBtn').onclick = () => { renderShelf(); $('#shelf').hidden = false; };
 $('#shelfClose').onclick = () => { $('#shelf').hidden = true; renderMenu(); };
 function renderShelf(msg) {
-  const L = save.layers || 0, done = Math.floor(L / 10), show = Math.max(3, Math.ceil((done + 1) / 3) * 3);
-  const grid = $('#shelfGrid'); grid.innerHTML = '';
-  for (let i = 0; i < show; i++) {
-    const b = bottleOf(i), el = document.createElement('div'); el.className = 'shelfItem' + (i > done ? ' locked' : '');
-    const c = document.createElement('canvas'); c.width = 144; c.height = 200; el.appendChild(c);
-    const lab = document.createElement('span'); lab.textContent = i < done ? b.name : i === done ? `${L % 10}/10` : '?'; el.appendChild(lab); grid.appendChild(el);
-    drawBottle(c.getContext('2d'), 144, 200, b, i < done ? 10 : i === done ? L % 10 : 0);
+  const L = save.layers || 0, done = Math.floor(L / 10), rd = roomsDone();
+  for (let r = 0; r < Math.min(rd, ROOMS.length); r++) { const sk = SKINS.find(x => x.room === ROOMS[r].id); if (!save.skins.includes(sk.id)) { save.skins.push(sk.id); persist(); } }   // players who finished rooms before rooms existed
+  const grid = $('#shelfGrid'); grid.innerHTML = ''; grid.style.display = 'flex'; grid.style.flexDirection = 'column'; grid.style.gap = '10px';
+  for (let r = 0; r <= Math.min(ROOMS.length - 1, rd + 1); r++) {
+    const R = ROOMS[r], el = document.createElement('div'), have = Math.max(0, Math.min(5, done - r * 5));
+    el.className = 'room' + (r > rd ? ' locked' : '');
+    el.innerHTML = `<b>${R.name}</b><small>${r < rd ? 'Finished · backdrop and ' + skinOf(SKINS.find(s => s.room === R.id).id).name + ' jar unlocked' : r === rd ? `${have} of 5 bottles · ${50 - (L - r * 50)} levels to go` : 'Next room'}</small><div class="five"></div>`;
+    const five = el.querySelector('.five'); grid.appendChild(el);
+    for (let k = 0; k < 5; k++) { const i = r * 5 + k, c = document.createElement('canvas'); c.width = 144; c.height = 200; five.appendChild(c); if (r <= rd) drawBottle(c.getContext('2d'), 144, 200, bottleOf(i), i < done ? 10 : i === done ? L % 10 : 0); }
   }
+  if (rd >= ROOMS.length) grid.insertAdjacentHTML('beforeend', '<p style="font-size:14px">Every room is finished. New rooms come with updates.</p>');
+  const bg = $('#bgs'); bg.innerHTML = '';
+  [{ id: 'dunes', name: 'Sunset Dunes' }, ...ROOMS].forEach((R, i) => {
+    const open = i === 0 || i <= rd, b = document.createElement('button'); b.dataset.bg = R.id; b.disabled = !open; if (save.bg === R.id) b.className = 'on';
+    const c = document.createElement('canvas'); c.width = 120; c.height = 160; b.appendChild(c); b.insertAdjacentHTML('beforeend', `<span>${open ? R.name : 'Finish ' + R.name}</span>`); bg.appendChild(b);
+    paintBackdrop(c.getContext('2d'), 120, 160, bgOf(R.id));
+  });
   const sk = $('#skins'); sk.innerHTML = '';
   for (const s of SKINS) {
     const own = save.skins.includes(s.id), el = document.createElement('button'); el.className = 'skin' + (save.skin === s.id ? ' on' : ''); el.dataset.skin = s.id;
     const c = document.createElement('canvas'); c.width = 92; c.height = 140; el.appendChild(c);
-    el.insertAdjacentHTML('beforeend', `${s.name}<small>${save.skin === s.id ? 'In use' : own ? 'Tap to use' : s.pack ? 'Jar pack' : s.event ? 'Festival prize' : s.gift ? 'Day 7 gift' : s.cost + ' coins'}</small>`);
+    el.insertAdjacentHTML('beforeend', `${s.name}<small>${save.skin === s.id ? 'In use' : own ? 'Tap to use' : s.pack ? 'Jar pack' : s.room ? 'Room prize' : s.event ? 'Festival prize' : s.gift ? 'Day 7 gift' : s.cost + ' coins'}</small>`);
     sk.appendChild(el);
     const keepSkin = save.skin, keepG = G; save.skin = s.id;
     G = keepG || { g: 2.6 }; const gk = G.g; G.g = 2.6;
@@ -1515,9 +1612,11 @@ function renderShelf(msg) {
   }
   $('#skinMsg').textContent = msg || '';
 }
+$('#bgs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; save.bg = b.dataset.bg; persist(); bgCv = null; renderShelf(); });
 $('#skins').addEventListener('click', e => {
   const b = e.target.closest('.skin'); if (!b) return; const s = skinOf(b.dataset.skin);
   if (save.skins.includes(s.id)) { save.skin = s.id; persist(); renderShelf(); return; }
+  if (s.room) { renderShelf(`Finish the ${bgOf(s.room).name} room to get this jar.`); return; }
   if (s.event) { renderShelf(`Win the ${s.name} jar at the end of a ${THEMES[s.event].name}.`); return; }
   if (s.gift) { renderShelf('Collect 7 daily gifts to get the Sea glass jar.'); return; }
   if (s.pack) { $('#shelf').hidden = true; renderShop('The jar pack has the Crystal and Gold rim jars.'); $('#shop').hidden = false; return; }
@@ -1544,23 +1643,32 @@ const AD_UNITS = PLATFORM === 'ios'
   ? { rewarded: 'ca-app-pub-4390358547833612/6207972541', interstitial: 'ca-app-pub-4390358547833612/9123790821' }
   : { rewarded: 'ca-app-pub-4390358547833612/3773380890', interstitial: 'ca-app-pub-4390358547833612/1147217556' };
 // App Store product ids are unique across the whole developer account, so the iPhone ids carry an sj_ prefix.
-const STORE_IDS = PLATFORM === 'ios' ? { remove_ads: 'sj_remove_ads', coins_600: 'sj_coins_600', coins_2500: 'sj_coins_2500', jar_pack: 'sj_jar_pack' } : {};
+const STORE_IDS = PLATFORM === 'ios' ? { remove_ads: 'sj_remove_ads', coins_600: 'sj_coins_600', coins_2500: 'sj_coins_2500', jar_pack: 'sj_jar_pack', starter_pack: 'sj_starter_pack', no_ads_bundle: 'sj_no_ads_bundle', coins_6000: 'sj_coins_6000', coins_14000: 'sj_coins_14000', coins_40000: 'sj_coins_40000', sand_saver: 'sj_sand_saver', big_sand_saver: 'sj_big_sand_saver' } : {};
 const storeId = id => STORE_IDS[id] || id;
 const gameId = sid => Object.keys(STORE_IDS).find(k => STORE_IDS[k] === sid) || sid;
 // Firebase Analytics in the Android app (once google-services.json is added); does nothing elsewhere.
 function track(name, params) { try { const fa = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.FirebaseAnalytics; if (fa) fa.logEvent({ name, params: params || {} }).catch(() => {}); } catch (e) {} }
 const AD_TESTING = false;   // real AdMob units on Android and iPhone
 const PRODUCTS = [
-  { id: 'remove_ads', name: 'Remove ads', once: true, noAds: true, price: '£2.99', desc: 'No more ads between levels. Reward ads stay optional.' },
+  { id: 'starter_pack', name: 'Starter Pack', once: true, coins: 1000, bag: { jar: 3, reveal: 3 }, skins: ['seaglass'], price: '£1.99', desc: '1,000 coins, 3 extra jars, 3 Reveals and the Sea glass jar.', starter: true, tag: '48 hours' },
+  { id: 'no_ads_bundle', name: 'No-Ads Bundle', once: true, noAds: true, coins: 2000, bag: { undo: 5, jar: 5, reveal: 5, cup: 5, hint: 5 }, price: '£9.99', desc: 'Remove ads, 2,000 coins and 5 of every booster.', tag: 'Best deal' },
+  { id: 'remove_ads', name: 'Remove ads', once: true, noAds: true, price: '£4.99', desc: 'No more ads between levels. Reward ads stay optional.' },
   { id: 'coins_600', name: '600 coins', coins: 600, price: '£0.99', desc: 'For hints, extra jars and undos.' },
-  { id: 'coins_2500', name: '2,500 coins', coins: 2500, price: '£2.99', desc: 'Enough for a new jar style too.', tag: 'Best value' },
+  { id: 'coins_2500', name: '2,500 coins', coins: 2500, price: '£2.99', desc: 'Enough for a new jar style too.' },
+  { id: 'coins_6000', name: '6,000 coins', coins: 6000, price: '£5.99', desc: 'A big pile of coins.', tag: 'Popular' },
+  { id: 'coins_14000', name: '14,000 coins', coins: 14000, price: '£11.99', desc: 'Boosters for a long while.' },
+  { id: 'coins_40000', name: '40,000 coins', coins: 40000, price: '£29.99', desc: 'The biggest chest.', tag: 'Best value' },
   { id: 'jar_pack', name: 'Jar pack', once: true, skins: ['crystal', 'gold'], price: '£1.99', desc: 'The Crystal and Gold rim jars.' },
+  { id: 'sand_saver', name: 'Sand Saver', bag: { jar: 3, undo: 10 }, price: '£1.99', desc: '3 extra jars and 10 undos.', stuck: true },
+  { id: 'big_sand_saver', name: 'Big Sand Saver', coins: 1500, bag: { jar: 10, reveal: 10, cup: 10 }, price: '£4.99', desc: '10 extra jars, 10 Reveals, 10 Side cups and 1,500 coins.', stuck: true },
 ];
 const findProduct = id => PRODUCTS.find(p => p.id === id);
-const INTERSTITIAL = { everyLevels: 3, minGap: 100, fromLevel: 12 };
+// between levels only: from level 15, every 3rd win, 3+ minutes apart, at most 6 a session, never after a retry,
+// a rewarded ad or a purchase, and none for 7 days after any purchase
+const INTERSTITIAL = { everyLevels: 3, minGap: 180, fromLevel: 15, perSession: 6, quietAfter: 90, paidDays: 7 };
 const money = {
   native: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()),
-  granted: save.tx || [], lastInterstitial: 0, busy: false, adMob: null, billing: null,
+  granted: save.tx || [], lastInterstitial: 0, lastReward: 0, shown: 0, busy: false, adMob: null, billing: null,
   async init() {
     if (!this.native) return;
     try {
@@ -1605,14 +1713,14 @@ const money = {
       else if (this.native) ok = false;
       else ok = await testAd('rewarded', title);
     } catch (e) { ok = false; this.prepRewarded(); }
-    this.busy = false; return ok;
+    this.busy = false; if (ok) this.lastReward = Date.now() / 1000; return ok;
   },
-  async interstitial(levelN) {
-    if (save.noAds || levelN < INTERSTITIAL.fromLevel) return;
+  async interstitial(levelN, retried = false) {
+    const I = INTERSTITIAL, now = Date.now() / 1000;
+    if (save.noAds || levelN < I.fromLevel || (save.paidAt && now - save.paidAt / 1000 < I.paidDays * 86400)) return;
     save.sinceAd++; persist();
-    const now = Date.now() / 1000;
-    if (save.sinceAd < INTERSTITIAL.everyLevels || now - this.lastInterstitial < INTERSTITIAL.minGap) return;
-    save.sinceAd = 0; persist(); this.lastInterstitial = now;
+    if (retried || save.sinceAd < I.everyLevels || now - this.lastInterstitial < I.minGap || this.shown >= I.perSession || now - this.lastReward < I.quietAfter) return;
+    save.sinceAd = 0; persist(); this.lastInterstitial = now; this.shown++;
     if (this.native) { if (this.adMob) { await this.nativeInterstitial(); this.prepInterstitial(); } }
     else await testAd('inter', 'Thanks for playing Sand Jars');
   },
@@ -1650,18 +1758,22 @@ function grant(id, txId) {
   if (p.coins) save.coins += p.coins;
   if (p.noAds) save.noAds = true;
   if (p.skins) for (const s of p.skins) if (!save.skins.includes(s)) save.skins.push(s);
+  if (p.bag) giveBag(p.bag);
+  if (!String(txId).startsWith('owned-')) { save.paidAt = Date.now(); money.lastReward = Date.now() / 1000; }
   persist(); sfx.coin();
-  const msg = `Thank you! ${p.coins ? p.coins.toLocaleString() + ' coins added.' : p.skins ? 'Two new jar styles are on your shelf.' : 'No more ads between levels.'}`;
-  if (!$('#shop').hidden) renderShop(msg);
+  const msg = `Thank you! ${[p.noAds ? 'No more ads between levels.' : '', p.coins ? p.coins.toLocaleString() + ' coins added.' : '', p.bag ? bagText(p.bag) + ' are in your bag.' : '', p.skins && !p.coins ? 'New jar styles are on your shelf.' : ''].filter(Boolean).join(' ')}`;
+  if (!$('#shop').hidden) renderShop(msg); else toast(msg, 3000);
   updateHud();
 }
-const FREE_COINS = 40;
+const FREE_COINS = 100, FREE_PER_DAY = 3;
+const starterLive = () => save.starterAt && Date.now() - save.starterAt < 48 * 36e5 && !money.ownsProduct(findProduct('starter_pack'));
+const freeLeft = () => save.freeAds.day === today() ? Math.max(0, FREE_PER_DAY - save.freeAds.n) : FREE_PER_DAY;
 function renderShop(msg) {
   updateHud();
-  $('#extras').innerHTML = PRODUCTS.map(p => {
+  $('#extras').innerHTML = PRODUCTS.filter(p => !p.stuck && (!p.starter || starterLive())).map(p => {
     const owned = money.ownsProduct(p) || (p.noAds && save.noAds) || (p.skins && p.skins.every(s => save.skins.includes(s)));
     return `<div class="item"><div class="txt"><b>${p.name}${p.tag ? `<span class="badge">${p.tag}</span>` : ''}</b><span>${p.desc}</span></div>${owned ? '<button class="buy" disabled>Owned</button>' : `<button class="buy" data-buy="${p.id}">${money.price(p)}</button>`}</div>`;
-  }).join('') + `<div class="item"><div class="txt"><b>Free coins</b><span>Watch a short ad for ${FREE_COINS} coins.</span></div><button class="buy ad" id="shopAd">Watch</button></div>`;
+  }).join('') + `<div class="item"><div class="txt"><b>Free coins</b><span>Watch a short ad for ${FREE_COINS} coins. ${freeLeft()} left today.</span></div><button class="buy ad" id="shopAd" ${freeLeft() ? '' : 'disabled'}>${freeLeft() ? 'Watch' : 'Tomorrow'}</button></div>`;
   $('#shopMsg').textContent = msg || (money.native ? '' : 'Test shop: purchases here are free and only for trying things out.');
 }
 $('#shopBtn').onclick = () => { renderShop(); $('#shop').hidden = false; };
@@ -1669,7 +1781,7 @@ $('#shopClose').onclick = () => { $('#shop').hidden = true; if (!G) renderMenu()
 $('#restoreBtn').onclick = async () => { await money.restore(); renderShop('Purchases restored.'); };
 $('#extras').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'shopAd') { const ok = await money.rewarded('Watch for free coins'); if (ok) { save.coins += FREE_COINS; persist(); sfx.coin(); } renderShop(ok ? `${FREE_COINS} coins added.` : 'No coins this time. The ad needs to finish.'); return; }
+  if (b.id === 'shopAd') { if (!freeLeft()) return; const ok = await money.rewarded('Watch for free coins'); if (ok) { if (save.freeAds.day !== today()) save.freeAds = { day: today(), n: 0 }; save.freeAds.n++; save.coins += FREE_COINS; persist(); sfx.coin(); } renderShop(ok ? `${FREE_COINS} coins added.` : 'No coins this time. The ad needs to finish.'); return; }
   if (!b.dataset.buy) return; b.disabled = true;
   const msg = await money.buy(findProduct(b.dataset.buy)); renderShop(msg || undefined);
 });
@@ -1691,7 +1803,7 @@ resize(); renderMenu(); money.init();
 // today's gift greets returning players once the splash has gone
 setTimeout(() => { if (!G && giftReady() && save.level >= 3 && !$('#menu').hidden) { renderGift(); $('#gift').hidden = false; } }, 3600);
 requestAnimationFrame(frame);
-window.__sj = { TEST, sfx, get G() { return G; }, SJ, SEEDS, save, startLevel, startRush, festNow, renderGift, renderFest, pour, stateOf, showMenu, persist, layout, jarAt };
+window.__sj = { TEST, setBg: id => { save.bg = id; bgCv = null; }, money, showStuck, renderShelf, ROOMS, sfx, get G() { return G; }, SJ, SEEDS, save, startLevel, startRush, festNow, renderGift, renderFest, pour, stateOf, showMenu, persist, layout, jarAt };
 })();
 </script>
 </body>
