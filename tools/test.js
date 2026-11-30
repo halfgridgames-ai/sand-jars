@@ -7,7 +7,7 @@ const levels = pick.length ? pick : [...Array.from({ length: 30 }, (_, i) => i +
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await page.goto('file://' + path.resolve(__dirname, '../index.html')); await page.waitForTimeout(3400);
-  await page.evaluate(() => { __sj.TEST.speed = 6; __sj.save.seen = { funnel: 1, hidden: 1, hard: 1, wet: 1, lock: 1, crust: 1, glass: 1 }; });
+  await page.evaluate(() => { __sj.TEST.speed = 6; __sj.save.seen = { funnel: 1, hidden: 1, hard: 1, wet: 1, lock: 1, crust: 1, glass: 1, size: 1, mix: 1, grand: 1 }; });
   const tap = async i => { const p = await page.evaluate(i => { const J = __sj.G.jars[i]; return [J.x, J.y - 20 * __sj.G.g]; }, i); await page.mouse.click(p[0], p[1]); };
   const res = [];
   for (const L of levels) {

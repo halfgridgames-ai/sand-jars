@@ -16,7 +16,7 @@ for (let n = 2; n <= N; n++) {
   else if (p.teach || (n > 15 && n % 10 === 6)) pick = cands.reduce((a, b) => (b.e > a.e ? b : a));   // lessons and breathers: the gentlest seed
   else pick = cands.reduce((a, b) => (Math.abs(b.e - target(n)) < Math.abs(a.e - target(n)) ? b : a));
   seeds.push(pick.s);
-  info.push(`L${n} c${p.colors} f${p.funnels}${p.hidden ? ' hid' : ''}${p.wet ? ' wet' : ''}${p.locks ? ' cork' : ''}${p.crusts ? ' crust' : ''}${p.glasses ? ' glass' : ''}${p.teach ? ' TEACH' : ''}${p.hard ? ' HARD' : ''} seed ${pick.s} ease ${pick.e.toFixed(2)} sol ${pick.len} nodes ${pick.nodes}`);
+  info.push(`L${n} c${p.colors} f${p.funnels}${p.hidden ? ' hid' : ''}${p.wet ? ' wet' : ''}${p.locks ? ' cork' : ''}${p.crusts ? ' crust' : ''}${p.glasses ? ' glass' : ''}${p.sizes ? ' size' + p.sizes : ''}${p.mix ? ' mix' : ''}${p.grand ? ' GRAND' : ''}${p.teach ? ' TEACH' : ''}${p.hard ? ' HARD' : ''} seed ${pick.s} ease ${pick.e.toFixed(2)} sol ${pick.len} nodes ${pick.nodes}`);
 }
 fs.writeFileSync(__dirname + '/seeds.json', JSON.stringify(seeds));
 fs.writeFileSync(__dirname + '/seeds.txt', info.join('\n'));
