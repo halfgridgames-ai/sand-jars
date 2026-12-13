@@ -153,8 +153,9 @@ def run(m):
                                           "availableTerritories": {"data": [{"type": "territories", "id": t} for t in terrs]}}}})
             say("  availability:", s)
         shot = (get(f"/v2/inAppPurchases/{iid}/appStoreReviewScreenshot") or {}).get("data")
-        if shot and (shot["attributes"].get("assetDeliveryState") or {}).get("state") not in ("COMPLETE", "UPLOAD_COMPLETE") or (
-                (shot["attributes"].get("assetDeliveryState") or {}).get("state") == "UPLOAD_COMPLETE" and p["id"] in have and have[p["id"]]["attributes"]["state"] == "MISSING_METADATA"):
+        shot_state = ((shot or {}).get("attributes", {}).get("assetDeliveryState") or {}).get("state")
+        if shot and (shot_state not in ("COMPLETE", "UPLOAD_COMPLETE") or (
+                shot_state == "UPLOAD_COMPLETE" and p["id"] in have and have[p["id"]]["attributes"]["state"] == "MISSING_METADATA")):
             say("  review screenshot state", shot["attributes"].get("assetDeliveryState"), "-> replacing")
             call("DELETE", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{shot['id']}"); shot = None
         locs = (get(f"/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations") or {}).get("data") or []
