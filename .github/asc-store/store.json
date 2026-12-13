@@ -6,7 +6,7 @@
  "subtitle": "Pour, sort and relax",
  "privacy_url": "https://halfgridgames-ai.github.io/privacy.html",
  "support_url": "https://halfgridgames-ai.github.io/",
- "version": "1.0.0",
+ "version": "1.1.0",
  "copyright": "2026 Half Grid Games",
  "description_file": "store/appstore-description.txt",
  "keywords": "sand,sort,colour,color,water,ball,jar,bottle,relaxing,asmr,satisfying,calm,brain,logic,pour,art",
@@ -20,6 +20,13 @@
    "store/ios/3-wet.png",
    "store/ios/4-win.png",
    "store/ios/5-shelf.png"
+  ],
+  "APP_IPAD_PRO_3GEN_129": [
+   "store/ipad/1-pour.png",
+   "store/ipad/2-board.png",
+   "store/ipad/3-wet.png",
+   "store/ipad/4-win.png",
+   "store/ipad/5-shelf.png"
   ]
  },
  "age_rating": {
