@@ -1,0 +1,39 @@
+# Reads (and, with mode "fill", fills in) this game's App Store page in App Store Connect,
+# using the same ASC_* secrets as the iOS build. It never submits anything for review.
+# The report is committed to the asc-report branch as asc-report.md.
+name: App Store page
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "read, fill or beta"
+        default: read
+
+permissions:
+  contents: write
+
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install pyjwt cryptography requests
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          MODE: ${{ inputs.mode }}
+          REPORT: ${{ runner.temp }}/asc-report.md
+        run: python3 .github/asc-store/asc_store.py
+      - name: Save report to asc-report branch
+        if: always()
+        run: |
+          cp "$RUNNER_TEMP/asc-report.md" /tmp/r.md 2>/dev/null || echo "no report" > /tmp/r.md
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan asc-report-tmp && git rm -rfq . && cp /tmp/r.md asc-report.md
+          git add asc-report.md && git commit -qm "App Store report ($MODE)" && git push -f origin HEAD:asc-report
+        env:
+          MODE: ${{ inputs.mode }}
