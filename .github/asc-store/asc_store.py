@@ -118,6 +118,8 @@ def report():
 if __name__ == "__main__":
     if MODE == "beta":
         import asc_beta; asc_beta.run(sys.modules[__name__])
+    if MODE == "submit":
+        import asc_submit; asc_submit.run(sys.modules[__name__])
     if MODE == "fill":
         import asc_fill; asc_fill.run(sys.modules[__name__])
     report()
