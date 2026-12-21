@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "read, fill or beta"
+        description: "read, fill, beta or submit (submit sends to App Review)"
         default: read
 
 permissions:
