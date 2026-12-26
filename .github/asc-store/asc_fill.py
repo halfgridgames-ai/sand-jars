@@ -154,7 +154,7 @@ def run(m):
             say("  availability:", s)
         shot = (get(f"/v2/inAppPurchases/{iid}/appStoreReviewScreenshot") or {}).get("data")
         shot_state = ((shot or {}).get("attributes", {}).get("assetDeliveryState") or {}).get("state")
-        if shot and (shot_state not in ("COMPLETE", "UPLOAD_COMPLETE") or (
+        if shot and (os.environ.get("IAP_RESHOOT") or shot_state not in ("COMPLETE", "UPLOAD_COMPLETE") or (
                 shot_state == "UPLOAD_COMPLETE" and p["id"] in have and have[p["id"]]["attributes"]["state"] == "MISSING_METADATA")):
             say("  review screenshot state", shot["attributes"].get("assetDeliveryState"), "-> replacing")
             call("DELETE", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{shot['id']}"); shot = None
