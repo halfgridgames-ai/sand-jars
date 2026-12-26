@@ -44,8 +44,14 @@ def run(m):
     st = get(f"/v1/builds/{bid}/buildBetaDetail")["data"]["attributes"]
     say("- before:", json.dumps(st))
     if st.get("externalBuildState") == "READY_FOR_BETA_SUBMISSION":
-        s, _ = call("POST", "/v1/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions", "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
+        s, j = call("POST", "/v1/betaAppReviewSubmissions", {"data": {"type": "betaAppReviewSubmissions", "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
         say("- sent to TestFlight beta review:", s)
+        if s != 201:
+            say("  full error:", json.dumps(j)[:1500])
+            for path in (f"/v1/apps/{APP}/betaAppLocalizations", f"/v1/builds/{bid}/betaBuildLocalizations", f"/v1/apps/{APP}/betaAppReviewDetail",
+                         f"/v1/apps/{APP}/betaLicenseAgreement", f"/v1/builds/{bid}?fields[builds]=version,usesNonExemptEncryption,processingState,expired",
+                         f"/v1/betaGroups/{gid}/betaTesters?limit=5", f"/v1/betaAppReviewSubmissions?filter[build]={bid}"):
+                say("  diag", path.split("?")[0], json.dumps((get(path) or {}).get("data"))[:600])
     g = get(f"/v1/betaGroups/{gid}")["data"]["attributes"]
     say("- PUBLIC LINK:", g.get("publicLink"), "enabled", g.get("publicLinkEnabled"))
     say("- after:", json.dumps(get(f"/v1/builds/{bid}/buildBetaDetail")["data"]["attributes"]))
